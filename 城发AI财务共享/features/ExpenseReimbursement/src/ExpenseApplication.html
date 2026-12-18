@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>费用报销申请 - 城发AI财务共享</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/element-plus/2.4.4/index.css">
+  <style>
+    :root {
+      --color-primary: #BC1F1C;
+      --color-success: #52C41A;
+      --color-warning: #E6A23C;
+      --color-danger: #F53F3F;
+      --color-info: #1677FF;
+      --color-text-primary: #303133;
+      --color-text-secondary: #606266;
+      --color-text-placeholder: #C0C4CC;
+      --color-border: #DCDFE6;
+      --color-border-light: #E4E7ED;
+      --color-background: #FFFFFF;
+      --color-background-gray: #F5F7FA;
+      --color-table-header-bg: #F5F7FA;
+      --color-success-bg: rgba(82, 196, 26, 0.1);
+      --color-warning-bg: rgba(230, 162, 60, 0.1);
+      --color-info-bg: rgba(22, 119, 255, 0.1);
+      --color-danger-bg: rgba(245, 63, 63, 0.1);
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --shadow-level-1: 0 2px 4px rgba(0, 0, 0, 0.08);
+      --shadow-level-2: 0 4px 12px rgba(0, 0, 0, 0.1);
+      --font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-size-xs: 12px;
+      --font-size-sm: 13px;
+      --font-size-base: 14px;
+      --font-size-lg: 16px;
+      --font-size-xl: 18px;
+      --font-size-xxl: 22px;
+      --font-weight-medium: 500;
+      --font-weight-bold: 600;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-family); font-size: var(--font-size-base); color: var(--color-text-primary); background: var(--color-background-gray); line-height: 1.5; }
+    #app { min-height: 100vh; }
+
+    /* 布局 */
+    .page-container { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; padding: var(--spacing-lg); overflow-y: auto; max-height: 100vh; }
+    .sidebar { width: 320px; background: var(--color-background); border-left: 1px solid var(--color-border-light); padding: var(--spacing-lg); overflow-y: auto; max-height: 100vh; }
+
+    /* 页面标题 - 固定顶部 */
+    .page-header { 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      right: 320px; 
+      background: var(--color-background); 
+      padding: var(--spacing-lg); 
+      box-shadow: var(--shadow-level-1);
+      z-index: 99;
+      border-radius: 0;
+      margin-bottom: 0;
+    }
+    .page-title { font-size: var(--font-size-xxl); font-weight: var(--font-weight-bold); color: var(--color-primary); display: flex; align-items: center; gap: var(--spacing-sm); }
+
+    /* 主内容区调整 */
+    .main-content { padding-top: 90px; }
+
+    /* 提交栏 - 固定底部 */
+    .submit-bar { 
+      position: fixed; 
+      bottom: 0; 
+      left: 0; 
+      right: 320px; 
+      background: var(--color-background); 
+      border-top: 1px solid var(--color-border-light); 
+      padding: var(--spacing-md) var(--spacing-lg); 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+      z-index: 100;
+    }
+    .submit-total { font-size: var(--font-size-lg); }
+    .submit-total span { color: var(--color-primary); font-weight: var(--font-weight-bold); font-size: var(--font-size-xxl); }
+    .main-content { padding-bottom: 100px; }
+
+    /* 内容区块 */
+    .form-section { background: var(--color-background); border-radius: var(--radius-lg); padding: var(--spacing-lg); margin-bottom: var(--spacing-lg); box-shadow: var(--shadow-level-1); }
+    .section-title { font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); color: var(--color-text-primary); margin-bottom: var(--spacing-md); padding-left: var(--spacing-sm); border-left: 3px solid var(--color-primary); }
+    .section-title-row { display: flex; justify-content: space-between; align-items: center; }
+    .section-title-right { display: flex; gap: 8px; align-items: center; }
+    .trigger-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, var(--color-primary) 0%, #d93 0%); color: white; border: none; border-radius: var(--radius-md); font-size: var(--font-size-sm); font-weight: 500; cursor: pointer; transition: all 0.3s; }
+    .trigger-btn:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 2px 8px rgba(188, 31, 28, 0.3); }
+    .trigger-btn:active { transform: translateY(0); }
+    .trigger-btn .icon { font-size: 16px; }
+    .result-summary { margin-top: 16px; padding: 16px; background: linear-gradient(135deg, rgba(82, 196, 26, 0.1) 0%, rgba(22, 119, 255, 0.05) 100%); border-radius: var(--radius-lg); border: 1px solid rgba(82, 196, 26, 0.2); }
+    .result-summary-title { font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; color: var(--color-success); }
+    .result-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .result-summary-item { text-align: center; padding: 12px 8px; background: white; border-radius: var(--radius-md); }
+    .result-summary-item .num { font-size: 24px; font-weight: 700; color: var(--color-primary); }
+    .result-summary-item .label { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+    .result-summary-item.success .num { color: var(--color-success); }
+    .result-summary-item.warning .num { color: var(--color-warning); }
+    .result-summary-item.info .num { color: var(--color-info); }
+    .result-summary-item.danger .num { color: var(--color-danger); }
+    .result-summary-item.modified .num { color: #a855f7; }
+
+    /* 表单 */
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-md); }
+    .form-item { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+    .form-item label { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+    .form-item .el-input, .form-item .el-select, .el-date-editor { width: 100%; }
+
+    /* 上传区域 */
+    .upload-section { display: flex; gap: var(--spacing-md); }
+    .upload-card { flex: 1; background: var(--color-background-gray); border: 2px dashed var(--color-border); border-radius: var(--radius-md); padding: var(--spacing-lg); text-align: center; cursor: pointer; transition: all 0.3s; }
+    .upload-card:hover { border-color: var(--color-primary); background: rgba(188, 31, 28, 0.05); }
+    .upload-icon { font-size: 48px; color: var(--color-primary); margin-bottom: var(--spacing-sm); }
+    .upload-text { font-size: var(--font-size-base); color: var(--color-text-secondary); }
+    .upload-hint { font-size: var(--font-size-xs); color: var(--color-text-placeholder); margin-top: var(--spacing-xs); }
+
+    /* 关联表格 */
+    .match-table { width: 100%; border-collapse: collapse; background: var(--color-background); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-level-1); }
+    .match-table th { background: var(--color-table-header-bg); padding: var(--spacing-md); text-align: left; font-weight: var(--font-weight-medium); color: var(--color-text-primary); border-bottom: 1px solid var(--color-border-light); }
+    .match-table td { padding: var(--spacing-md); border-bottom: 1px solid var(--color-border-light); vertical-align: middle; }
+    .match-table tr:last-child td { border-bottom: none; }
+    .match-table tr:hover td { background: var(--color-background-gray); }
+
+    /* 状态标签 */
+    .status-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 20px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); }
+    .status-auto { background: var(--color-success-bg); color: var(--color-success); }
+    .status-pending { background: var(--color-warning-bg); color: var(--color-warning); }
+    .status-manual { background: var(--color-info-bg); color: var(--color-info); }
+    .status-unmatched { background: var(--color-danger-bg); color: var(--color-danger); }
+    .status-modified { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+
+    /* 已修改行高亮 */
+    .match-table tr.modified-row td { background: rgba(168, 85, 247, 0.03); }
+    .modified-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: #a855f7; margin-left: 6px; padding: 1px 6px; background: rgba(168, 85, 247, 0.1); border-radius: 10px; }
+
+    /* 文件信息 */
+    .file-info { display: flex; flex-direction: column; gap: 2px; }
+    .file-name { color: var(--color-primary); font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); }
+    .file-detail { font-size: var(--font-size-xs); color: var(--color-text-placeholder); }
+
+    /* 未关联水单 */
+    .unmatched-waters { background: var(--color-background); border-radius: var(--radius-lg); padding: var(--spacing-lg); margin-bottom: var(--spacing-lg); box-shadow: var(--shadow-level-1); margin-top: var(--spacing-md); }
+    .water-list { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+    .water-item { display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm) var(--spacing-md); background: var(--color-background-gray); border-radius: var(--radius-sm); font-size: var(--font-size-sm); cursor: pointer; transition: all 0.2s; }
+    .water-item:hover { background: var(--color-info-bg); }
+    .water-item.selected { background: var(--color-info); color: white; }
+    .water-item .amount { color: var(--color-danger); font-weight: var(--font-weight-medium); }
+
+    /* 费用汇总 - 7列 4+3布局 */
+    .expense-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-md); }
+    .expense-card { background: var(--color-background); border-radius: var(--radius-lg); padding: var(--spacing-md); text-align: center; cursor: pointer; transition: all 0.3s; box-shadow: var(--shadow-level-1); border: 1px solid transparent; position: relative; }
+    .expense-card:hover { border-color: var(--color-primary); transform: translateY(-2px); }
+    .expense-card.need-complete { border-color: var(--color-danger); box-shadow: 0 0 0 2px rgba(245, 63, 63, 0.2); }
+    .expense-card.need-complete::after { content: '待完善'; position: absolute; top: -6px; right: -6px; background: var(--color-danger); color: white; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 10px 10px 10px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .expense-icon { font-size: 24px; margin-bottom: var(--spacing-xs); }
+    .expense-label { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-bottom: var(--spacing-xs); white-space: nowrap; }
+    .expense-amount { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+    .expense-count { font-size: 11px; color: var(--color-text-placeholder); }
+
+    /* 侧边栏 */
+    .sidebar-section { margin-bottom: var(--spacing-lg); }
+    .sidebar-title { 
+      font-size: var(--font-size-lg); 
+      font-weight: var(--font-weight-bold); 
+      color: var(--color-text-primary); 
+      margin-bottom: var(--spacing-md); 
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 2px solid var(--color-primary);
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-sm); }
+    .stat-item { text-align: center; padding: var(--spacing-md); background: var(--color-background-gray); border-radius: var(--radius-md); }
+    .stat-value { font-size: var(--font-size-xxl); font-weight: var(--font-weight-bold); }
+    .stat-label { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-top: var(--spacing-xs); }
+
+    /* 预览卡片 */
+    .preview-card { background: var(--color-background-gray); border-radius: var(--radius-md); padding: var(--spacing-md); }
+    .preview-row { display: flex; justify-content: space-between; padding: var(--spacing-sm) 0; border-bottom: 1px dashed var(--color-border-light); font-size: var(--font-size-sm); }
+    .preview-row:last-child { border-bottom: none; }
+    .preview-row.total { font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); color: var(--color-primary); }
+
+    /* 按钮 */
+    .btn { padding: 10px 20px; border-radius: var(--radius-md); font-size: var(--font-size-sm); cursor: pointer; transition: all 0.3s; border: none; }
+    .btn-primary { background: var(--color-primary); color: white; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-default { background: var(--color-background); color: var(--color-text-primary); border: 1px solid var(--color-border); }
+    .btn-default:hover { border-color: var(--color-primary); color: var(--color-primary); }
+    .btn-sm { padding: 6px 12px; font-size: var(--font-size-xs); }
+    .btn-warning { background: var(--color-warning); color: white; }
+
+    /* 匹配说明 */
+    .match-tip { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md); background: rgba(22, 119, 255, 0.1); border-radius: var(--radius-md); margin-bottom: var(--spacing-md); }
+    .match-tip-icon { font-size: 20px; color: var(--color-info); }
+    .match-tip-text { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+
+    /* 明细表格 */
+    .detail-table { width: 100%; border-collapse: collapse; }
+    .detail-table th, .detail-table td { padding: var(--spacing-sm) var(--spacing-md); text-align: left; border-bottom: 1px solid var(--color-border-light); white-space: nowrap; }
+    .detail-table th { background: var(--color-background-gray); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .detail-table td { font-size: var(--font-size-sm); }
+    .detail-table .amount-cell { text-align: right; font-weight: 500; color: var(--color-primary); }
+
+    /* 可编辑明细表格 */
+    .detail-edit-table { width: 100%; border-collapse: collapse; }
+    .detail-edit-table th { background: var(--color-background-gray); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); font-size: var(--font-size-sm); text-align: center; padding: 10px 8px; border: 1px solid var(--color-border-light); }
+    .detail-edit-table td { padding: 6px 8px; border: 1px solid var(--color-border-light); vertical-align: middle; }
+    .detail-edit-table td input, .detail-edit-table td select { width: 100%; border: none; background: transparent; font-size: var(--font-size-sm); padding: 4px; outline: none; }
+    .detail-edit-table td input:focus, .detail-edit-table td select:focus { background: var(--color-background); }
+    .detail-edit-table .required::before { content: '*'; color: var(--color-danger); margin-right: 2px; }
+    .detail-edit-table .text-right { text-align: right; }
+    .detail-edit-table .amount-input { font-weight: 500; color: var(--color-primary); text-align: right; }
+
+    /* 操作按钮 */
+    .row-actions { display: flex; gap: 4px; justify-content: center; }
+    .row-actions .btn-icon { padding: 4px 8px; font-size: 12px; }
+    .add-row-btn { display: flex; align-items: center; gap: 6px; padding: 10px; border: 2px dashed var(--color-border); border-radius: var(--radius-md); background: transparent; cursor: pointer; width: 100%; justify-content: center; color: var(--color-text-secondary); font-size: var(--font-size-sm); transition: all 0.2s; }
+    .add-row-btn:hover { border-color: var(--color-primary); color: var(--color-primary); background: rgba(188, 31, 28, 0.05); }
+
+    /* 弹窗内文件卡片 */
+    .file-card { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md); background: var(--color-background-gray); border-radius: var(--radius-md); margin-bottom: var(--spacing-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-card-icon { width: 36px; height: 36px; min-width: 36px; background: var(--color-primary); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+    .file-card-info { flex: 1; min-width: 0; }
+    .file-card-name { font-weight: var(--font-weight-medium); margin-bottom: 2px; font-size: var(--font-size-sm); overflow: hidden; text-overflow: ellipsis; }
+    .file-card-meta { font-size: var(--font-size-xs); color: var(--color-text-placeholder); white-space: normal; line-height: 1.4; }
+
+    /* 弹窗优化 */
+    .el-dialog { border-radius: var(--radius-lg); overflow: hidden; }
+    .el-dialog__header { padding: var(--spacing-md) var(--spacing-lg); border-bottom: 1px solid var(--color-border-light); background: var(--color-background-gray); }
+    .el-dialog__title { font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); }
+    .el-dialog__body { padding: var(--spacing-lg); }
+    .el-dialog__footer { padding: var(--spacing-md) var(--spacing-lg); border-top: 1px solid var(--color-border-light); }
+
+    /* 未关联状态 */
+    .not-matched { color: var(--color-text-placeholder); font-style: italic; }
+    .action-buttons { display: flex; gap: var(--spacing-xs); flex-wrap: wrap; }
+    .score-tag { font-size: var(--font-size-xs); color: var(--color-text-placeholder); margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="page-container">
+      <!-- 主内容区 -->
+      <div class="main-content">
+        <!-- 页面标题 -->
+        <div class="page-header">
+          <div class="page-title">
+            <span>📋</span>
+            <span>费用报销申请</span>
+          </div>
+        </div>
+
+        <!-- 基本信息 -->
+        <div class="form-section">
+          <div class="section-title">基本信息</div>
+          <div class="form-grid">
+            <div class="form-item">
+              <label>报销单号</label>
+              <el-input v-model="form.expenseNo" placeholder="系统自动生成" disabled></el-input>
+            </div>
+            <div class="form-item">
+              <label>报销日期</label>
+              <el-date-picker v-model="form.expenseDate" type="date" placeholder="选择日期" style="width: 100%"></el-date-picker>
+            </div>
+            <div class="form-item">
+              <label>报销人</label>
+              <el-input v-model="form.expensePerson" placeholder="请输入报销人"></el-input>
+            </div>
+            <div class="form-item">
+              <label>部门</label>
+              <el-select v-model="form.department" placeholder="请选择部门">
+                <el-option label="财务部" value="finance"></el-option>
+                <el-option label="市场部" value="market"></el-option>
+                <el-option label="技术部" value="tech"></el-option>
+                <el-option label="行政部" value="admin"></el-option>
+              </el-select>
+            </div>
+            <div class="form-item">
+              <label>费用项目</label>
+              <el-select v-model="form.project" placeholder="请选择项目">
+                <el-option label="差旅费" value="travel"></el-option>
+                <el-option label="招待费" value="entertain"></el-option>
+                <el-option label="办公费" value="office"></el-option>
+                <el-option label="交通费" value="transport"></el-option>
+              </el-select>
+            </div>
+            <div class="form-item">
+              <label>收款账户</label>
+              <el-select v-model="form.bankAccount" placeholder="请选择账户">
+                <el-option label="中国银行 ****1234" value="boc"></el-option>
+                <el-option label="工商银行 ****5678" value="icbc"></el-option>
+                <el-option label="建设银行 ****9012" value="ccb"></el-option>
+              </el-select>
+            </div>
+          </div>
+          <div class="form-item" style="margin-top: 16px;">
+            <label>报销事由</label>
+            <el-input v-model="form.reason" type="textarea" :rows="2" placeholder="请输入报销事由"></el-input>
+          </div>
+        </div>
+
+        <!-- 附件上传 -->
+        <div class="form-section">
+          <div class="section-title">附件上传</div>
+          <div class="upload-section">
+            <div class="upload-card" @click="simulateUpload('invoice')">
+              <div class="upload-icon">📄</div>
+              <div class="upload-text">上传发票</div>
+              <div class="upload-hint">支持 PDF、JPG、PNG 格式</div>
+            </div>
+            <div class="upload-card" @click="simulateUpload('water')">
+              <div class="upload-icon">🏦</div>
+              <div class="upload-text">上传水单</div>
+              <div class="upload-hint">支持 PDF、JPG、PNG 格式</div>
+            </div>
+            <div class="upload-card" @click="simulateUpload('other')">
+              <div class="upload-icon">📎</div>
+              <div class="upload-text">其他附件</div>
+              <div class="upload-hint">支持多文件上传</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 发票水单关联 -->
+        <div class="form-section">
+          <div class="section-title-row">
+            <div class="section-title" style="margin-bottom: 0;">发票水单关联</div>
+            <div class="section-title-right">
+              <button class="trigger-btn" @click="triggerMatch">
+                <span class="icon">🔗</span>
+                <span>触发关联</span>
+              </button>
+            </div>
+          </div>
+          <div class="match-tip" style="margin-top: var(--spacing-md);">
+            <span class="match-tip-icon">💡</span>
+            <span class="match-tip-text">上传发票、水单和附件后点击"触发关联"，自动匹配，无法关联的请手工关联</span>
+          </div>
+
+          <!-- 关联结果展示区域 -->
+          <div class="result-summary" v-if="showMatchResult">
+            <div class="result-summary-title">
+              <span>📊</span>
+              <span>关联结果</span>
+            </div>
+            <div class="result-summary-grid" :style="modifiedCount > 0 ? 'grid-template-columns: repeat(5, 1fr);' : ''">
+              <div class="result-summary-item success">
+                <div class="num">{{ autoMatchCount }}</div>
+                <div class="label">自动匹配</div>
+              </div>
+              <div class="result-summary-item warning">
+                <div class="num">{{ pendingCount }}</div>
+                <div class="label">待确认</div>
+              </div>
+              <div class="result-summary-item info">
+                <div class="num">{{ manualCount }}</div>
+                <div class="label">人工关联</div>
+              </div>
+              <div class="result-summary-item danger">
+                <div class="num">{{ unmatchedCount }}</div>
+                <div class="label">未匹配</div>
+              </div>
+              <div class="result-summary-item modified" v-if="modifiedCount > 0">
+                <div class="num">{{ modifiedCount }}</div>
+                <div class="label">人工修改</div>
+              </div>
+            </div>
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--color-border-light); font-size: 13px; color: var(--color-text-secondary);">
+              发票总数：<strong>{{ matchList.length }}</strong> 张 &nbsp;|&nbsp; 水单总数：<strong>{{ waterCount }}</strong> 张 &nbsp;|&nbsp; 
+              已关联：<strong>{{ matchedWaterCount }}</strong> 张 &nbsp;|&nbsp; 未关联：<strong>{{ unmatchedWaterCount }}</strong> 张
+            </div>
+          </div>
+
+          <!-- 关联表格 -->
+          <table class="match-table" v-if="showMatchData">
+            <thead>
+              <tr>
+                <th style="width: 20%;">发票信息</th>
+                <th style="width: 15%;">费用类型</th>
+                <th style="width: 30%;">关联水单/附件</th>
+                <th style="width: 12%;">状态</th>
+                <th style="width: 23%;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in matchList" :key="item.id" :class="{ 'modified-row': item.status === 'modified' }">
+                <td>
+                  <div class="file-info">
+                    <span class="file-name">{{ item.invoiceName }}</span>
+                    <span class="file-detail">{{ item.invoiceDate }} · ¥{{ item.invoiceAmount.toFixed(2) }} · {{ item.sellerName }}</span>
+                  </div>
+                </td>
+                <td>
+                  <el-select v-model="item.expenseType" placeholder="选择类型" size="small" style="width: 100%;" @change="onExpenseTypeChange(item)">
+                    <el-option label="伙食费" value="food"></el-option>
+                    <el-option label="市内交通" value="taxi"></el-option>
+                    <el-option label="车船票" value="train"></el-option>
+                    <el-option label="机票" value="airplane"></el-option>
+                    <el-option label="机票服务费" value="airport"></el-option>
+                    <el-option label="火车票" value="railway"></el-option>
+                    <el-option label="酒店" value="hotel"></el-option>
+                  </el-select>
+                </td>
+                <td>
+                  <template v-if="item.waters && item.waters.length > 0">
+                    <div class="water-list" style="flex-direction: column; gap: 4px;">
+                      <div v-for="(water, idx) in item.waters" :key="idx" style="display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; background: var(--color-background-gray); border-radius: 4px;">
+                        <span style="font-size: 12px;">{{ water.name }} · ¥{{ water.amount.toFixed(2) }}</span>
+                        <button class="btn btn-danger btn-icon" style="padding: 2px 6px; font-size: 11px;" @click="removeWaterFromInvoice(item, idx)">移除</button>
+                      </div>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <span class="not-matched">暂未匹配</span>
+                  </template>
+                </td>
+                <td>
+                  <span :class="['status-tag', getStatusClass(item.status)]">
+                    {{ getStatusText(item.status) }}
+                    <span v-if="item.score" class="score-tag">({{ item.score }}%)</span>
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn btn-default btn-sm" @click="viewDetail(item)">修改</button>
+                    <button class="btn btn-primary btn-sm" @click="openMatchDialog(item)">关联</button>
+                    <template v-if="item.waters && item.waters.length > 0">
+                      <button class="btn btn-warning btn-sm" @click="cancelMatch(item)">取消</button>
+                    </template>
+                    <button v-if="item.status === 'modified'" class="btn btn-sm" style="background: rgba(168, 85, 247, 0.1); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.3);" @click="showModifyLog(item)">查看修改信息</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 未关联水单 -->
+          <div class="unmatched-waters" v-if="showMatchData && unmatchedWaters.length > 0">
+            <div class="section-title" style="font-size: 14px; margin-bottom: 8px;">未关联的水单/附件</div>
+            <div style="font-size: 12px; color: var(--color-text-placeholder); margin-bottom: 12px;">
+              以下水单与任意发票均无关联，可点击关联到对应发票
+            </div>
+            <div class="water-list">
+              <div 
+                v-for="water in unmatchedWaters" 
+                :key="water.id"
+                :class="['water-item', { selected: selectedWater && selectedWater.id === water.id }]"
+                @click="selectWater(water)"
+              >
+                <span>{{ water.name }}</span>
+                <span class="amount">¥{{ water.amount.toFixed(2) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 费用汇总 -->
+        <div class="form-section">
+          <div class="section-title">费用汇总</div>
+          <div class="expense-summary">
+            <div 
+              v-for="expense in expenseSummary" 
+              :key="expense.type" 
+              :class="['expense-card', { 'need-complete': showMatchData && expense.needComplete }]" 
+              @click="showExpenseDetail(expense)"
+            >
+              <div class="expense-icon">{{ expense.icon }}</div>
+              <div class="expense-label">{{ expense.label }}</div>
+              <div class="expense-amount">¥{{ showMatchData ? expense.amount.toFixed(2) : '0.00' }}</div>
+              <div class="expense-count">{{ showMatchData && expense.count > 0 ? expense.count + ' 张' : '暂无数据' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 提交栏 - 固定底部 -->
+        <div class="submit-bar">
+          <div class="submit-total">
+            报销总额：<span>¥{{ totalAmount.toFixed(2) }}</span>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <button class="btn btn-default" @click="saveDraft">保存草稿</button>
+            <button class="btn btn-primary" @click="submitApplication">提交审批</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 侧边栏 -->
+      <div class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-title">报销预览</div>
+          <div class="preview-card">
+            <div class="preview-row">
+              <span>报销人</span>
+              <span>{{ form.expensePerson || '-' }}</span>
+            </div>
+            <div class="preview-row">
+              <span>部门</span>
+              <span>{{ getDeptName(form.department) }}</span>
+            </div>
+            <div class="preview-row">
+              <span>费用项目</span>
+              <span>{{ getProjectName(form.project) }}</span>
+            </div>
+            <div class="preview-row">
+              <span>发票数量</span>
+              <span>{{ matchList.length }} 张</span>
+            </div>
+            <div class="preview-row">
+              <span>水单数量</span>
+              <span>{{ waterCount }} 张</span>
+            </div>
+            <div class="preview-row total">
+              <span>报销总额</span>
+              <span>¥{{ totalAmount.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">操作说明</div>
+          <div style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.8;">
+            <p style="margin-bottom: 8px;">1. 上传发票和水单后，系统自动进行匹配</p>
+            <p style="margin-bottom: 8px;">2. 确认自动匹配结果或手动关联</p>
+            <p style="margin-bottom: 8px;">3. 关联完成后自动汇总费用</p>
+            <p>4. 所有发票关联后可提交审批</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 发票详情弹窗（可编辑） -->
+    <el-dialog v-model="detailDialogVisible" :title="'发票详情 - ' + (currentItem?.invoiceName || '')" width="600px">
+      <template v-if="currentItem">
+        <!-- 发票信息 - 可编辑 -->
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin-bottom: 12px; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px;">
+            发票信息
+            <span style="font-weight: normal; font-size: 12px; color: var(--color-text-placeholder);">(可编辑)</span>
+          </h4>
+          <div style="background: var(--color-background-gray); border-radius: var(--radius-md); padding: 16px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div class="form-item">
+                <label>发票名称</label>
+                <el-input v-model="currentItem.invoiceName" size="small"></el-input>
+              </div>
+              <div class="form-item">
+                <label>开票日期</label>
+                <el-date-picker v-model="currentItem.invoiceDate" type="date" size="small" style="width: 100%;" value-format="YYYY-MM-DD"></el-date-picker>
+              </div>
+              <div class="form-item">
+                <label>发票金额（元）</label>
+                <el-input v-model.number="currentItem.invoiceAmount" type="number" size="small" :min="0" :precision="2"></el-input>
+              </div>
+              <div class="form-item">
+                <label>开票方</label>
+                <el-input v-model="currentItem.sellerName" size="small"></el-input>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 水单信息 - 可编辑 -->
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin-bottom: 12px; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px;">
+            水单信息
+            <span style="font-weight: normal; font-size: 12px; color: var(--color-text-placeholder);">(可关联多张，可编辑)</span>
+          </h4>
+          <template v-if="currentItem.waters && currentItem.waters.length > 0">
+            <div v-for="(water, idx) in currentItem.waters" :key="idx" style="background: var(--color-background-gray); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span style="font-weight: 500; font-size: 13px; color: var(--color-text-primary);">水单 {{ idx + 1 }}</span>
+                <button class="btn btn-danger btn-sm" style="font-size: 11px; padding: 2px 8px;" @click="removeWaterFromInvoice(currentItem, idx)">移除</button>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-item">
+                  <label>水单名称</label>
+                  <el-input v-model="water.name" size="small"></el-input>
+                </div>
+                <div class="form-item">
+                  <label>交易日期</label>
+                  <el-date-picker v-model="water.date" type="date" size="small" style="width: 100%;" value-format="YYYY-MM-DD"></el-date-picker>
+                </div>
+                <div class="form-item">
+                  <label>交易金额（元）</label>
+                  <el-input v-model.number="water.amount" type="number" size="small" :min="0" :precision="2"></el-input>
+                </div>
+                <div class="form-item">
+                  <label>收款方</label>
+                  <el-input v-model="water.payee" size="small"></el-input>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template v-else>
+            <div style="color: var(--color-text-placeholder); font-style: italic; padding: 16px; text-align: center; background: var(--color-background-gray); border-radius: var(--radius-md);">暂无关联水单</div>
+          </template>
+        </div>
+
+        <!-- 匹配状态 -->
+        <div>
+          <h4 style="margin-bottom: 12px; color: var(--color-text-primary);">匹配状态</h4>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span :class="['status-tag', getStatusClass(currentItem.status)]">
+              {{ getStatusText(currentItem.status) }}
+            </span>
+            <span v-if="currentItem.score" style="color: var(--color-text-secondary);">
+              匹配度：{{ currentItem.score }}%
+            </span>
+          </div>
+        </div>
+      </template>
+      <template #footer>
+        <el-button @click="detailDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="openMatchDialog(currentItem); detailDialogVisible = false;">
+          {{ (!currentItem?.waters || currentItem.waters.length === 0) ? '关联水单' : '继续关联' }}
+        </el-button>
+        <el-button type="warning" @click="saveDetailEdit(currentItem)">保存修改</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 关联水单弹窗 -->
+    <el-dialog v-model="matchDialogVisible" title="关联水单" width="480px">
+      <template v-if="currentItem">
+        <div style="margin-bottom: 16px;">
+          <div style="font-weight: 500; margin-bottom: 8px;">当前发票：</div>
+          <div class="file-card">
+            <div class="file-card-icon">📄</div>
+            <div class="file-card-info">
+              <div class="file-card-name">{{ currentItem.invoiceName }}</div>
+              <div class="file-card-meta">¥{{ currentItem.invoiceAmount.toFixed(2) }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div style="font-weight: 500; margin-bottom: 8px;">请选择要关联的水单：</div>
+          <div class="water-list" style="flex-direction: column;">
+            <div 
+              v-for="water in availableWaters" 
+              :key="water.id"
+              :class="['water-item', { selected: selectedDialogWater && selectedDialogWater.id === water.id }]"
+              style="width: 100%; justify-content: space-between;"
+              @click="selectedDialogWater = water"
+            >
+              <div>
+                <span>{{ water.name }}</span>
+                <span style="margin-left: 12px; color: var(--color-text-secondary);">{{ water.date }}</span>
+              </div>
+              <span class="amount">¥{{ water.amount.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+      </template>
+      <template #footer>
+        <el-button @click="matchDialogVisible = false">取消</el-button>
+        <el-button type="primary" :disabled="!selectedDialogWater" @click="doManualMatch">确认关联</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 费用明细弹窗 -->
+    <el-dialog v-model="expenseDialogVisible" :title="currentExpense?.label + ' 费用明细'" width="800px">
+      <template v-if="currentExpense">
+        <!-- 伙食费表格 -->
+        <template v-if="currentExpense.type === 'food'">
+          <table class="detail-edit-table">
+            <thead>
+              <tr>
+                <th style="width: 10%;">出差人</th>
+                <th style="width: 12%;">日期从</th>
+                <th style="width: 12%;">日期至</th>
+                <th style="width: 8%;">天数</th>
+                <th style="width: 10%;">伙食费标准</th>
+                <th style="width: 12%;">金额</th>
+                <th style="width: 14%;">出差地</th>
+                <th style="width: 14%;">备注</th>
+                <th style="width: 8%;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in currentExpense.details" :key="index">
+                <td><input v-model="row.traveler" placeholder="必填"></td>
+                <td><input v-model="row.dateFrom" type="date"></td>
+                <td><input v-model="row.dateTo" type="date"></td>
+                <td><input v-model="row.days" type="number" style="text-align: center;"></td>
+                <td><input v-model="row.standard" placeholder="元/天"></td>
+                <td><input v-model="row.amount" type="number" class="amount-input" @input="calcTotal"></td>
+                <td><input v-model="row.destination" placeholder="必填"></td>
+                <td><input v-model="row.remark" placeholder="选填"></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-danger btn-icon" @click="deleteDetailRow(index)" v-if="currentExpense.details.length > 1">删除</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="add-row-btn" @click="addDetailRow">
+            <span>+</span> 增加一行
+          </button>
+          <div style="margin-top: 16px; padding: 12px; background: var(--color-background-gray); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+              <span style="margin-right: 16px;">共 {{ currentExpense.details.length }} 条</span>
+              <span>发票来源：{{ currentExpense.count }} 张</span>
+            </div>
+            <div style="font-weight: 500; color: var(--color-primary); font-size: var(--font-size-lg);">
+              合计：¥<span>{{ currentExpense.amount.toFixed(2) }}</span>
+            </div>
+          </div>
+        </template>
+
+        <!-- 市内交通费表格 -->
+        <template v-else-if="currentExpense.type === 'taxi'">
+          <table class="detail-edit-table">
+            <thead>
+              <tr>
+                <th style="width: 8%;">出差人</th>
+                <th style="width: 10%;">日期从</th>
+                <th style="width: 10%;">日期至</th>
+                <th style="width: 6%;">天数</th>
+                <th style="width: 10%;">交通费标准</th>
+                <th style="width: 10%;">金额</th>
+                <th style="width: 8%;">可抵扣</th>
+                <th style="width: 6%;">税率</th>
+                <th style="width: 10%;">可抵扣额</th>
+                <th style="width: 10%;">出差地</th>
+                <th style="width: 8%;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in currentExpense.details" :key="index">
+                <td><input v-model="row.traveler" placeholder="必填"></td>
+                <td><input v-model="row.dateFrom" type="date"></td>
+                <td><input v-model="row.dateTo" type="date"></td>
+                <td><input v-model="row.days" type="number" style="text-align: center;"></td>
+                <td><input v-model="row.standard" placeholder="元/天"></td>
+                <td><input v-model="row.amount" type="number" class="amount-input" @input="calcTotal"></td>
+                <td>
+                  <select v-model="row.deductible" style="width: 100%; border: none; background: transparent;">
+                    <option value="yes">是</option>
+                    <option value="no">否</option>
+                  </select>
+                </td>
+                <td><input v-model="row.taxRate" type="number" placeholder="%" style="text-align: center;"></td>
+                <td><input v-model="row.deductibleAmount" type="number" class="amount-input" style="background: var(--color-background-gray);"></td>
+                <td><input v-model="row.destination" placeholder="必填"></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-danger btn-icon" @click="deleteDetailRow(index)" v-if="currentExpense.details.length > 1">删除</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="add-row-btn" @click="addDetailRow">
+            <span>+</span> 增加一行
+          </button>
+          <div style="margin-top: 16px; padding: 12px; background: var(--color-background-gray); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+              <span style="margin-right: 16px;">共 {{ currentExpense.details.length }} 条</span>
+              <span>发票来源：{{ currentExpense.count }} 张</span>
+            </div>
+            <div style="font-weight: 500; color: var(--color-primary); font-size: var(--font-size-lg);">
+              合计：¥<span>{{ currentExpense.amount.toFixed(2) }}</span>
+            </div>
+          </div>
+        </template>
+
+        <!-- 其他费用类型表格（通用） -->
+        <template v-else>
+          <table class="detail-edit-table">
+            <thead>
+              <tr>
+                <th style="width: 40%;">发票名称</th>
+                <th style="width: 15%;">日期</th>
+                <th style="width: 15%;">金额</th>
+                <th style="width: 20%;">销售方</th>
+                <th style="width: 10%;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(item, index) in currentExpense.details" :key="item.id || index">
+                <td>{{ item.invoiceName || '-' }}</td>
+                <td style="text-align: center;">{{ item.invoiceDate || '-' }}</td>
+                <td class="text-right" style="font-weight: 500; color: var(--color-primary);">¥{{ item.invoiceAmount?.toFixed(2) || '0.00' }}</td>
+                <td>{{ item.sellerName || '-' }}</td>
+                <td style="text-align: center;">
+                  <button class="btn btn-danger btn-icon" @click="deleteDetailRow(index)" v-if="currentExpense.details.length > 1">删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="add-row-btn" @click="addDetailRow">
+            <span>+</span> 增加一行
+          </button>
+          <div style="margin-top: 16px; padding: 12px; background: var(--color-background-gray); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+              <span style="margin-right: 16px;">共 {{ currentExpense.details.length }} 条</span>
+              <span>发票来源：{{ currentExpense.count }} 张</span>
+            </div>
+            <div style="font-weight: 500; color: var(--color-primary); font-size: var(--font-size-lg);">
+              合计：¥<span>{{ currentExpense.amount.toFixed(2) }}</span>
+            </div>
+          </div>
+        </template>
+      </template>
+      <template #footer>
+        <el-button @click="expenseDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="saveExpenseDetail">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 取消关联弹窗 -->
+    <el-dialog v-model="cancelDialogVisible" title="取消关联" width="380px">
+      <div style="margin-bottom: 16px;">
+        <p style="margin-bottom: 12px;">确定要取消这张发票与水单的关联吗？</p>
+        <el-input v-model="cancelReason" type="textarea" :rows="3" placeholder="请输入取消原因"></el-input>
+      </div>
+      <template #footer>
+        <el-button @click="cancelDialogVisible = false">取消</el-button>
+        <el-button type="danger" :disabled="!cancelReason.trim()" @click="doCancelMatch">确认取消</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 修改记录弹窗 -->
+    <el-dialog v-model="modifyLogDialogVisible" title="修改记录" width="680px">
+      <template v-if="currentModifyLogItem">
+        <div style="margin-bottom: 16px; padding: 12px; background: rgba(168, 85, 247, 0.05); border-radius: var(--radius-md); border: 1px solid rgba(168, 85, 247, 0.2);">
+          <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">{{ currentModifyLogItem.invoiceName }}</div>
+          <div style="font-size: 12px; color: var(--color-text-secondary);">
+            发票金额：¥{{ currentModifyLogItem.invoiceAmount?.toFixed(2) }} · 开票方：{{ currentModifyLogItem.sellerName }}
+          </div>
+        </div>
+        <table class="detail-edit-table" style="margin-top: 8px;">
+          <thead>
+            <tr>
+              <th style="width: 8%;">序号</th>
+              <th style="width: 15%;">修改范围</th>
+              <th style="width: 15%;">字段</th>
+              <th style="width: 28%;">修改前</th>
+              <th style="width: 28%;">修改后</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(log, index) in currentModifyLogItem.modifyLog" :key="index">
+              <td style="text-align: center;">{{ index + 1 }}</td>
+              <td style="text-align: center;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 12px;" :style="log.scope === '发票' ? 'background: rgba(22, 119, 255, 0.1); color: #1677ff;' : 'background: rgba(245, 63, 63, 0.1); color: #f53f3f;'">
+                  {{ log.scope }}
+                </span>
+              </td>
+              <td style="text-align: center;">{{ log.field }}</td>
+              <td>
+                <span style="color: var(--color-text-placeholder); text-decoration: line-through;">{{ log.oldValue || '-' }}</span>
+              </td>
+              <td>
+                <span style="color: #a855f7; font-weight: 500;">{{ log.newValue || '-' }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-if="!currentModifyLogItem.modifyLog || currentModifyLogItem.modifyLog.length === 0" style="text-align: center; padding: 24px; color: var(--color-text-placeholder);">
+          暂无修改记录
+        </div>
+      </template>
+      <template #footer>
+        <el-button @click="modifyLogDialogVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+  </div>
+
+  <script src="https://cdn.bootcdn.net/ajax/libs/vue/3.3.4/vue.global.prod.js"></script>
+  <script src="https://cdn.bootcdn.net/ajax/libs/element-plus/2.4.4/index.full.min.js"></script>
+  <script>
+    const { createApp, ref, reactive, computed } = Vue
+    const { ElMessage, ElMessageBox } = ElementPlus
+
+    createApp({
+      setup() {
+        const form = reactive({
+          expenseNo: 'BX20260511001',
+          expenseDate: '2026-05-11',
+          expensePerson: '张明',
+          department: 'finance',
+          project: 'travel',
+          bankAccount: 'boc',
+          reason: ''
+        })
+
+        const matchList = ref([
+          { id: 1, invoiceName: '出租车发票_20260510.pdf', invoiceDate: '2026-05-10', invoiceAmount: 158.00, sellerName: '北京出租汽车公司', waters: [{ id: 201, name: '行程单_20260512.pdf', date: '2026-05-12', amount: 158.00, payee: '北京出租汽车公司' }], status: 'auto', score: 95, expenseType: 'taxi' },
+          { id: 2, invoiceName: '高铁票G1234.pdf', invoiceDate: '2026-05-08', invoiceAmount: 553.50, sellerName: '中国铁路12306', waters: [{ id: 202, name: '车票订单_20260509.pdf', date: '2026-05-09', amount: 553.50, payee: '中国铁路' }], status: 'auto', score: 88, expenseType: 'train' },
+          { id: 3, invoiceName: '餐饮发票_20260509.pdf', invoiceDate: '2026-05-09', invoiceAmount: 368.00, sellerName: '北京粤菜馆', waters: [], status: 'pending', score: 75, expenseType: 'food' },
+          { id: 4, invoiceName: '酒店住宿发票.pdf', invoiceDate: '2026-05-10', invoiceAmount: 680.00, sellerName: '北京国际大酒店', waters: [], status: 'unmatched', score: null, expenseType: 'hotel' },
+          { id: 5, invoiceName: '机票报销单.pdf', invoiceDate: '2026-05-07', invoiceAmount: 1280.00, sellerName: '东方航空', waters: [{ id: 204, name: '机票预定记录_20260508.pdf', date: '2026-05-08', amount: 1280.00, payee: '东方航空' }], status: 'auto', score: 92, expenseType: 'airplane' },
+        ])
+
+        const unmatchedWaters = ref([
+          { id: 101, name: '订餐明细_20260508.pdf', date: '2026-05-08', amount: 500.00 },
+          { id: 102, name: '行程单_20260510.pdf', date: '2026-05-10', amount: 1200.00 },
+          { id: 103, name: '住宿明细_20260511.pdf', date: '2026-05-11', amount: 880.00 },
+          { id: 203, name: '住宿明细_20260511.pdf', date: '2026-05-11', amount: 680.00, payee: '北京国际大酒店' },
+        ])
+
+        const selectedWater = ref(null)
+        const selectedDialogWater = ref(null)
+        const currentItem = ref(null)
+
+        const detailDialogVisible = ref(false)
+        const matchDialogVisible = ref(false)
+        const expenseDialogVisible = ref(false)
+        const cancelDialogVisible = ref(false)
+        const cancelReason = ref('')
+        const showMatchResult = ref(false)  // 控制关联结果展示
+        const showMatchData = ref(false)  // 控制发票列表和水单显示
+
+        const expenseSummary = ref([
+          { type: 'food', icon: '🍽️', label: '伙食费', amount: 0, count: 0, details: [], needComplete: false },
+          { type: 'taxi', icon: '🚕', label: '市内交通', amount: 0, count: 0, details: [], needComplete: false },
+          { type: 'train', icon: '🚄', label: '车船票', amount: 0, count: 0, details: [], needComplete: false },
+          { type: 'airplane', icon: '✈️', label: '机票', amount: 0, count: 0, details: [], needComplete: false },
+          { type: 'airport', icon: '🛫', label: '机票服务费', amount: 0, count: 0, details: [], needComplete: false },
+          { type: 'railway', icon: '🚂', label: '火车票', amount: 0, count: 0, details: [], needComplete: false },
+          { type: 'hotel', icon: '🏨', label: '酒店', amount: 0, count: 0, details: [], needComplete: false },
+        ])
+
+        // 根据发票数据汇总费用
+        const calcExpenseSummary = () => {
+          matchList.value.forEach(invoice => {
+            const type = invoice.expenseType
+            const summary = expenseSummary.value.find(s => s.type === type)
+            if (summary) {
+              summary.amount += invoice.invoiceAmount
+              summary.count += 1
+              // 有发票但未关联水单，自动标记待完善
+              if (!invoice.waters || invoice.waters.length === 0) {
+                summary.needComplete = true
+              }
+            }
+          })
+          // 伙食费和市内交通：有金额但没有明细数据，自动标记待完善
+          expenseSummary.value.forEach(summary => {
+            if (summary.amount > 0 && (summary.type === 'food' || summary.type === 'taxi') && summary.details.length === 0) {
+              summary.needComplete = true
+            }
+          })
+        }
+
+        const currentExpense = ref(null)
+
+        const autoMatchCount = computed(() => matchList.value.filter(i => i.status === 'auto').length)
+        const pendingCount = computed(() => matchList.value.filter(i => i.status === 'pending').length)
+        const manualCount = computed(() => matchList.value.filter(i => i.status === 'manual').length)
+        const unmatchedCount = computed(() => matchList.value.filter(i => i.status === 'unmatched').length)
+        const modifiedCount = computed(() => matchList.value.filter(i => i.status === 'modified').length)
+        const matchedWaterCount = computed(() => {
+          let count = 0
+          matchList.value.forEach(i => {
+            if (i.waters) count += i.waters.length
+          })
+          return count
+        })
+        const unmatchedWaterCount = computed(() => unmatchedWaters.value.length)
+        const totalAmount = computed(() => expenseSummary.value.reduce((sum, s) => sum + s.amount, 0))
+        const waterCount = computed(() => {
+          let count = 0
+          matchList.value.forEach(i => {
+            if (i.waters) count += i.waters.length
+          })
+          return count + unmatchedWaters.value.length
+        })
+        const availableWaters = computed(() => {
+          const matchedIds = []
+          matchList.value.forEach(i => {
+            if (i.waters) {
+              i.waters.forEach(w => matchedIds.push(w.id))
+            }
+          })
+          return unmatchedWaters.value.filter(w => !matchedIds.includes(w.id))
+        })
+
+        const getStatusText = (status) => {
+          const map = { auto: '自动匹配', pending: '待确认', manual: '人工关联', unmatched: '未匹配', modified: '人工修改' }
+          return map[status] || status
+        }
+        const getStatusClass = (status) => 'status-' + status
+        const getDeptName = (dept) => {
+          const map = { finance: '财务部', market: '市场部', tech: '技术部', admin: '行政部' }
+          return map[dept] || dept
+        }
+        const getProjectName = (project) => {
+          const map = { travel: '差旅费', entertain: '招待费', office: '办公费', transport: '交通费' }
+          return map[project] || project
+        }
+
+        const confirmMatch = (item) => {
+          item.status = 'auto'
+          ElMessage.success('已确认匹配')
+        }
+
+        const cancelMatch = (item) => {
+          currentItem.value = item
+          cancelReason.value = ''
+          cancelDialogVisible.value = true
+        }
+
+        const doCancelMatch = () => {
+          if (currentItem.value && currentItem.value.waters) {
+            const removedWaters = [...currentItem.value.waters]
+            // 将所有关联的水单移回未关联列表
+            currentItem.value.waters.forEach(w => {
+              unmatchedWaters.value.push(w)
+            })
+            currentItem.value.waters = []
+            currentItem.value.status = 'unmatched'
+            currentItem.value.score = null
+            markModified(currentItem.value, removedWaters.map((w, idx) => ({
+              scope: `水单${idx + 1}`, field: '关联状态', oldValue: '已关联', newValue: '取消关联'
+            })))
+            ElMessage.success('已取消关联')
+          }
+          cancelDialogVisible.value = false
+          currentItem.value = null
+        }
+
+        const openMatchDialog = (item) => {
+          currentItem.value = item
+          selectedDialogWater.value = null
+          matchDialogVisible.value = true
+        }
+
+        const doManualMatch = () => {
+          if (currentItem.value && selectedDialogWater.value) {
+            const water = selectedDialogWater.value
+            if (!currentItem.value.waters) {
+              currentItem.value.waters = []
+            }
+            currentItem.value.waters.push({
+              id: water.id,
+              name: water.name,
+              date: water.date,
+              amount: water.amount,
+              payee: '手动选择'
+            })
+            currentItem.value.status = 'manual'
+            markModified(currentItem.value, [{ scope: '水单', field: '关联状态', oldValue: '未关联', newValue: `关联${water.name}` }])
+            unmatchedWaters.value = unmatchedWaters.value.filter(w => w.id !== water.id)
+            ElMessage.success('已关联水单')
+          }
+          matchDialogVisible.value = false
+          selectedDialogWater.value = null
+        }
+
+        // 保存编辑记录的原始值快照
+        const editSnapshot = ref(null)
+        const modifyLogDialogVisible = ref(false)
+        const currentModifyLogItem = ref(null)
+
+        // 打开详情时记录快照
+        const viewDetail = (item) => {
+          editSnapshot.value = {
+            invoiceName: item.invoiceName,
+            invoiceDate: item.invoiceDate,
+            invoiceAmount: item.invoiceAmount,
+            sellerName: item.sellerName,
+            waters: item.waters ? item.waters.map(w => ({
+              name: w.name,
+              date: w.date,
+              amount: w.amount,
+              payee: w.payee
+            })) : []
+          }
+          currentItem.value = item
+          detailDialogVisible.value = true
+        }
+
+        // 保存详情编辑
+        const saveDetailEdit = (item) => {
+          const snap = editSnapshot.value
+          if (!snap) return
+
+          const logs = []
+
+          const fieldMap = {
+            invoiceName: '发票名称',
+            invoiceDate: '开票日期',
+            invoiceAmount: '发票金额',
+            sellerName: '开票方'
+          }
+
+          // 检查发票字段变更
+          Object.keys(fieldMap).forEach(key => {
+            const oldVal = key === 'invoiceAmount' ? Number(snap[key]).toFixed(2) : snap[key]
+            const newVal = key === 'invoiceAmount' ? Number(item[key]).toFixed(2) : item[key]
+            if (oldVal !== newVal) {
+              logs.push({ scope: '发票', field: fieldMap[key], oldValue: String(oldVal), newValue: String(newVal) })
+            }
+          })
+
+          // 检查水单字段变更
+          if (item.waters && snap.waters) {
+            item.waters.forEach((water, idx) => {
+              if (snap.waters[idx]) {
+                const waterFieldMap = { name: '水单名称', date: '交易日期', amount: '交易金额', payee: '收款方' }
+                Object.keys(waterFieldMap).forEach(key => {
+                  const oldVal = key === 'amount' ? Number(snap.waters[idx][key]).toFixed(2) : snap.waters[idx][key]
+                  const newVal = key === 'amount' ? Number(water[key]).toFixed(2) : water[key]
+                  if (oldVal !== newVal) {
+                    logs.push({ scope: `水单${idx + 1}`, field: waterFieldMap[key], oldValue: String(oldVal), newValue: String(newVal) })
+                  }
+                })
+              }
+            })
+          }
+
+          if (logs.length > 0) {
+            markModified(item, logs)
+            // 重新计算费用汇总
+            expenseSummary.value.forEach(s => {
+              s.amount = 0
+              s.count = 0
+              s.details = []
+              s.needComplete = false
+            })
+            calcExpenseSummary()
+            ElMessage.success('发票/水单信息已修改，状态已更新为"人工修改"')
+          } else {
+            ElMessage.info('未检测到修改内容')
+          }
+          detailDialogVisible.value = false
+          editSnapshot.value = null
+        }
+
+        // 查看修改记录
+        const showModifyLog = (item) => {
+          currentModifyLogItem.value = item
+          modifyLogDialogVisible.value = true
+        }
+
+        // 标记为人工修改
+        const markModified = (item, logs) => {
+          // 只有自动匹配或已确认的记录才需要标记修改
+          if (item.status === 'auto' || item.status === 'pending') {
+            item.status = 'modified'
+          }
+          if (!item.modifyLog) item.modifyLog = []
+          if (Array.isArray(logs)) {
+            item.modifyLog.push(...logs)
+          } else {
+            // 兼容旧的单条remark调用
+            item.modifyLog.push({ scope: '-', field: '-', oldValue: '-', newValue: logs })
+          }
+        }
+
+        // 费用类型变更
+        const onExpenseTypeChange = (item) => {
+          const typeNames = { food: '伙食费', taxi: '市内交通', train: '车船票', airplane: '机票', airport: '机票服务费', railway: '火车票', hotel: '酒店' }
+          // 找出旧类型名和新类型名需要在外层通过事件参数获取，这里用当前item的值
+          markModified(item, [{ scope: '发票', field: '费用类型', oldValue: '-', newValue: typeNames[item.expenseType] || item.expenseType }])
+          // 重新计算费用汇总
+          expenseSummary.value.forEach(s => {
+            s.amount = 0
+            s.count = 0
+            s.details = []
+            s.needComplete = false
+          })
+          calcExpenseSummary()
+          ElMessage.success('费用类型已修改，状态已更新为"人工修改"')
+        }
+
+        // 从发票中移除单个水单
+        const removeWaterFromInvoice = (item, waterIndex) => {
+          if (item.waters && item.waters[waterIndex]) {
+            const water = item.waters[waterIndex]
+            unmatchedWaters.value.push(water)
+            item.waters.splice(waterIndex, 1)
+            if (item.waters.length === 0) {
+              item.status = 'unmatched'
+            } else {
+              markModified(item, [{ scope: '水单', field: '关联状态', oldValue: `关联${water.name}`, newValue: '已移除' }])
+            }
+            ElMessage.success('已移除水单关联')
+          }
+        }
+
+        const selectWater = (water) => {
+          if (selectedWater.value && selectedWater.value.id === water.id) {
+            selectedWater.value = null
+          } else {
+            selectedWater.value = water
+          }
+        }
+
+        const showExpenseDetail = (expense) => {
+          const filteredInvoices = matchList.value.filter(i => i.expenseType === expense.type)
+          
+          // 根据类型生成明细数据
+          let details = []
+          if (expense.type === 'food' || expense.type === 'taxi') {
+            // 伙食费或市内交通费：可编辑表格，每行代表一个行程
+            details = filteredInvoices.map((inv, idx) => ({
+              id: inv.id,
+              invoiceName: inv.invoiceName,
+              invoiceDate: inv.invoiceDate,
+              invoiceAmount: inv.invoiceAmount,
+              sellerName: inv.sellerName,
+              status: inv.status,
+              traveler: form.expensePerson || '',
+              dateFrom: inv.invoiceDate || '',
+              dateTo: inv.invoiceDate || '',
+              days: 1,
+              standard: '',
+              amount: inv.invoiceAmount,
+              deductible: 'no',
+              taxRate: '',
+              deductibleAmount: 0,
+              destination: '',
+              remark: ''
+            }))
+            // 如果没有发票数据，添加一个空行
+            if (details.length === 0) {
+              details = [{ traveler: '', dateFrom: '', dateTo: '', days: 1, standard: '', amount: 0, deductible: 'no', taxRate: '', deductibleAmount: 0, destination: '', remark: '' }]
+            }
+          } else {
+            // 其他类型：显示发票列表
+            details = filteredInvoices
+          }
+          
+          currentExpense.value = {
+            ...expense,
+            details: details
+          }
+          expenseDialogVisible.value = true
+        }
+
+        // 增加明细行
+        const addDetailRow = () => {
+          if (currentExpense.value) {
+            const newRow = {
+              id: Date.now(),
+              traveler: form.expensePerson || '',
+              dateFrom: '',
+              dateTo: '',
+              days: 1,
+              standard: '',
+              amount: 0,
+              deductible: 'no',
+              taxRate: '',
+              deductibleAmount: 0,
+              destination: '',
+              remark: ''
+            }
+            currentExpense.value.details.push(newRow)
+          }
+        }
+
+        // 删除明细行
+        const deleteDetailRow = (index) => {
+          if (currentExpense.value && currentExpense.value.details.length > 1) {
+            currentExpense.value.details.splice(index, 1)
+            calcTotal()
+          }
+        }
+
+        // 计算合计金额
+        const calcTotal = () => {
+          if (currentExpense.value) {
+            let total = 0
+            currentExpense.value.details.forEach(row => {
+              total += parseFloat(row.amount) || 0
+            })
+            currentExpense.value.amount = total
+          }
+        }
+
+        // 保存费用明细
+        const saveExpenseDetail = () => {
+          if (currentExpense.value) {
+            const summary = expenseSummary.value.find(s => s.type === currentExpense.value.type)
+            if (summary) {
+              summary.details = currentExpense.value.details
+              summary.amount = currentExpense.value.amount
+              summary.count = currentExpense.value.details.filter(d => d.id).length || currentExpense.value.count
+              summary.needComplete = false
+            }
+            ElMessage.success('明细已保存')
+          }
+          expenseDialogVisible.value = false
+        }
+
+        const simulateUpload = (type) => {
+          ElMessage.info('点击上传区域模拟上传，实际项目中请连接后端接口')
+        }
+
+        // 触发发票水单关联
+        const triggerMatch = () => {
+          // 检查是否有发票和水单
+          if (matchList.value.length === 0) {
+            ElMessage.warning('暂无发票数据，请先上传发票')
+            return
+          }
+          if (waterCount.value === 0) {
+            ElMessage.warning('暂无水单数据，请先上传水单')
+            return
+          }
+          
+          // 模拟关联过程
+          ElMessage.info('正在触发发票水单关联，请稍候...')
+          
+          setTimeout(() => {
+            // 模拟AI智能匹配：自动为未关联的发票匹配水单
+            let matchedCount = 0
+            matchList.value.forEach(invoice => {
+              // 如果发票没有关联水单，尝试从未关联水单中匹配
+              if (!invoice.waters || invoice.waters.length === 0) {
+                // 酒店住宿发票不自动匹配，需要人工审核
+                if (invoice.expenseType === 'hotel') {
+                  invoice.status = 'unmatched'
+                  invoice.score = null
+                  return
+                }
+                // 简单的金额匹配逻辑（模拟）
+                const suitableWater = unmatchedWaters.value.find(w => 
+                  Math.abs(w.amount - invoice.invoiceAmount) < 50 || 
+                  w.name.includes('行程单') || w.name.includes('订餐')
+                )
+                if (suitableWater) {
+                  invoice.waters = [{...suitableWater, payee: '系统自动匹配'}]
+                  invoice.status = 'auto'
+                  invoice.score = Math.floor(Math.random() * 15) + 80  // 80-95%的匹配度
+                  unmatchedWaters.value = unmatchedWaters.value.filter(w => w.id !== suitableWater.id)
+                  matchedCount++
+                } else {
+                  // 无法自动匹配，标记为待确认
+                  if (invoice.status !== 'manual') {
+                    invoice.status = 'pending'
+                  }
+                }
+              }
+            })
+            
+            // 重置费用汇总为0后再重新计算
+            expenseSummary.value.forEach(s => {
+              s.amount = 0
+              s.count = 0
+              s.details = []
+              s.needComplete = false
+            })
+            calcExpenseSummary()
+            
+            // 展示关联结果和数据
+            showMatchData.value = true
+            showMatchResult.value = true
+            
+            // 显示成功提示
+            if (matchedCount > 0) {
+              ElMessage.success(`关联完成！成功自动匹配 ${matchedCount} 条记录`)
+            } else {
+              ElMessage.success('关联完成，暂无新的匹配结果')
+            }
+          }, 1000)
+        }
+
+        const saveDraft = () => {
+          ElMessage.success('草稿已保存')
+        }
+
+        const submitApplication = () => {
+          const unmatched = matchList.value.filter(i => i.status === 'unmatched')
+          if (unmatched.length > 0) {
+            ElMessage.warning(`还有 ${unmatched.length} 张发票未关联水单，请先完成关联`)
+            return
+          }
+          ElMessageBox.confirm('确认提交报销申请？', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            ElMessage.success('提交成功')
+          }).catch(() => {})
+        }
+
+        return {
+          form,
+          matchList,
+          unmatchedWaters,
+          selectedWater,
+          selectedDialogWater,
+          currentItem,
+          detailDialogVisible,
+          matchDialogVisible,
+          expenseDialogVisible,
+          cancelDialogVisible,
+          cancelReason,
+          expenseSummary,
+          currentExpense,
+          autoMatchCount,
+          pendingCount,
+          manualCount,
+          unmatchedCount,
+          modifiedCount,
+          totalAmount,
+          waterCount,
+          availableWaters,
+          matchedWaterCount,
+          unmatchedWaterCount,
+          showMatchResult,
+          showMatchData,
+          getStatusText,
+          getStatusClass,
+          getDeptName,
+          getProjectName,
+          viewDetail,
+          saveDetailEdit,
+          showModifyLog,
+          modifyLogDialogVisible,
+          currentModifyLogItem,
+          confirmMatch,
+          cancelMatch,
+          doCancelMatch,
+          openMatchDialog,
+          doManualMatch,
+          markModified,
+          onExpenseTypeChange,
+          removeWaterFromInvoice,
+          selectWater,
+          showExpenseDetail,
+          addDetailRow,
+          deleteDetailRow,
+          calcTotal,
+          saveExpenseDetail,
+          simulateUpload,
+          triggerMatch,
+          saveDraft,
+          submitApplication
+        }
+      }
+    }).use(ElementPlus).mount('#app')
+  </script>
+</body>
+</html>

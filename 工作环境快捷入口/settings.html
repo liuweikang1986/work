@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航设置</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --primary: #4facfe;
+            --text: #1a365d;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --success: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* Header */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+        }
+
+        .top-bar h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .add-group-btn {
+            margin-left: auto;
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .add-group-btn:hover {
+            background: #3d9be0;
+        }
+
+        /* Group Card */
+        .group-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .group-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: #fafbfc;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .group-header .drag-handle {
+            color: #cbd5e1;
+            cursor: grab;
+            font-size: 18px;
+        }
+
+        .group-header .group-icon {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .group-header .group-title-input {
+            flex: 1;
+            border: 1px solid transparent;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .group-header .group-title-input:hover,
+        .group-header .group-title-input:focus {
+            border-color: var(--border);
+            background: white;
+            outline: none;
+        }
+
+        .group-header .icon-select {
+            width: 120px;
+            padding: 4px 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .group-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-icon.danger:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* Link Items */
+        .group-body {
+            padding: 12px 20px;
+        }
+
+        .link-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .link-row:last-child {
+            border-bottom: none;
+        }
+
+        .link-row input {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text);
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .link-row input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.1);
+        }
+
+        .link-row .link-name-input {
+            width: 160px;
+        }
+
+        .link-row .link-url-input {
+            flex: 1;
+        }
+
+        .link-row .link-tag-select {
+            width: 80px;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .add-link-btn {
+            margin-top: 8px;
+            padding: 6px 14px;
+            background: transparent;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .add-link-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(79, 172, 254, 0.04);
+        }
+
+        /* Save Bar */
+        .save-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
+            z-index: 100;
+        }
+
+        .save-bar button {
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            border: none;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #3d9be0;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.15s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            width: 420px;
+            max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .modal h3 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .modal input, .modal select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        .modal input:focus, .modal select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.1);
+        }
+
+        .modal .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .modal .modal-actions button {
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <a href="index.html" class="back-btn" title="返回导航">
+                <i class="ri-arrow-left-line"></i>
+            </a>
+            <h1>导航设置</h1>
+            <button class="add-group-btn" onclick="showAddGroupModal()">
+                <i class="ri-add-line"></i> 新增分组
+            </button>
+        </div>
+
+        <div id="groupList"></div>
+    </div>
+
+    <div class="save-bar" id="saveBar">
+        <button class="btn-cancel" onclick="location.href='index.html'">取消</button>
+        <button class="btn-save" onclick="saveAll()">
+            <i class="ri-check-line"></i> 保存并生效
+        </button>
+    </div>
+
+    <!-- 新增/编辑分组弹窗 -->
+    <div class="modal-overlay" id="groupModal" style="display:none">
+        <div class="modal">
+            <h3 id="groupModalTitle">新增分组</h3>
+            <div class="form-group">
+                <label>分组名称</label>
+                <input type="text" id="groupNameInput" placeholder="请输入分组名称">
+            </div>
+            <div class="form-group">
+                <label>图标</label>
+                <select id="groupIconInput">
+                    <option value="ri-building-4-line">🏢 建筑</option>
+                    <option value="ri-code-s-slash-line">💻 代码</option>
+                    <option value="ri-file-cloud-line">📄 文档</option>
+                    <option value="ri-robot-line">🤖 AI</option>
+                    <option value="ri-government-line">🏛 政府</option>
+                    <option value="ri-shield-check-line">🛡 安全</option>
+                    <option value="ri-file-list-3-line">📋 列表</option>
+                    <option value="ri-customer-service-2-line">🎧 客服</option>
+                    <option value="ri-vip-crown-line">👑 VIP</option>
+                    <option value="ri-tools-line">🔧 工具</option>
+                    <option value="ri-database-2-line">🗄 数据库</option>
+                    <option value="ri-cloud-line">☁️ 云</option>
+                    <option value="ri-global-line">🌐 全球</option>
+                    <option value="ri-smartphone-line">📱 手机</option>
+                    <option value="ri-pie-chart-line">📊 图表</option>
+                    <option value="ri-layout-masonry-line">🖼 布局</option>
+                    <option value="ri-compass-3-fill">🧭 指南针</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeGroupModal()">取消</button>
+                <button class="btn-save" onclick="confirmGroupModal()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_DATA = [
+            { id: 'group_oa', title: '集团OA系统', icon: 'ri-building-4-line', links: [{ name: '集团OA', url: 'https://portal.bjcapital.com', tag: '生产' }, { name: '集团OA', url: 'http://10.1.120.110:8081/#/login?redirect=', tag: '测试' }, { name: '集团OA', url: 'https://testportal.bjcapital.com', tag: 'UAT' }] },
+            { id: 'docs', title: '在线文档', icon: 'ri-file-cloud-line', links: [{ name: '运维记录', url: 'https://www.kdocs.cn/l/cdCoJo7DWDTC', tag: '' }, { name: '版本排期', url: 'https://www.kdocs.cn/l/codz1wQJsyfm?R=L1MvNA==', tag: '' }] },
+            { id: 'dev_design', title: '开发设计', icon: 'ri-code-s-slash-line', links: [{ name: '禅道', url: 'http://10.1.120.114:8083/zentao/user-login-L3plbnRhby9teS5odG1s.html', tag: '' }, { name: '蓝湖', url: 'https://lanhuapp.com/sso/#/main/home?redirect_to=https%3A%2F%2Flanhuapp.com%2Flink%2F%23%2Finvite%3Fsid%3DlXGfhhNa%26sign%3D&login_title=%E7%8E%8B%E6%B4%AA%E5%A4%A9%20%E9%82%80%E8%AF%B7%E4%BD%A0%E5%8A%A0%E5%85%A5%20%E7%8E%8B%E6%B4%AA%E5%A4%A9%E7%9A%84%E5%9B%A2%E9%98%9F&isInvite=1&invite_id=b9556965-d247-422d-a9ed-6daa1976d900&tid=2ae5854c-6ac3-441e-9ec5-e1374b1b43ba', tag: '' }, { name: 'IT工具', url: 'https://it-tools.tech/', tag: '' }, { name: '置威禅道', url: 'https://pm.seewell.com/zentao/company-browse.html', tag: '' }] },
+            { id: 'ai', title: '城发AI', icon: 'ri-robot-line', links: [{ name: '审核规则', url: 'http://10.0.16.98:9514/invoice-rules.html', tag: '' }, { name: '审核校验文档', url: 'https://www.kdocs.cn/l/cs7CnGd8ikCy', tag: '' }, { name: '数据集管理', url: 'http://10.0.16.98:9514/fssc-ai-test-dataset.html', tag: '' }, { name: '财务共享UAT', url: 'http://fssc-uat.bjcapitalland.com.cn:8081/loginControl', tag: '' }] },
+            { id: 'city_oa', title: '城发OA系统', icon: 'ri-government-line', links: [{ name: '城发OA', url: 'https://oa.bjcapitalland.com.cn/noa/login.jsp', tag: '生产' }, { name: '城发OA', url: 'https://mh-pc-xccs.bjcapitalland.com.cn/noa/login.jsp', tag: '测试' }] },
+            { id: 'vpn', title: '网络与VPN', icon: 'ri-shield-check-line', links: [{ name: '城发VPN', url: 'https://bclvpn.bjcapitalland.com.cn/', tag: '' }] },
+            { id: 'xf', title: '信访系统', icon: 'ri-file-list-3-line', links: [{ name: '信访', url: 'https://12345.bjcapitalland.com.cn/xfxt/login.jsp', tag: '生产' }, { name: '信访', url: 'https://icms.bjcapitalland.com.cn/cysy/xfxt/login.jsp', tag: '测试' }] },
+            { id: 'jsjb', title: '接诉即办', icon: 'ri-customer-service-2-line', links: [{ name: '接诉即办', url: 'https://12345.bjcapitalland.com.cn/gdxt/login.jsp', tag: '生产' }, { name: '接诉即办', url: 'https://icms-dev.bjcapitalland.com.cn/gdxt/login.jsp', tag: '测试' }] },
+            { id: 'member', title: '会员系统', icon: 'ri-vip-crown-line', links: [{ name: '钜大会员', url: 'https://scrm-uat.bcgrand.com/login.html', tag: 'UAT' }, { name: '首创和园需求清单', url: 'https://www.kdocs.cn/l/cqwp67VUhMTI', tag: '' }] }
+        ];
+
+        function getData() {
+            const saved = localStorage.getItem('nav-data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (Array.isArray(data) && data.length > 0) return data;
+                } catch(e) {}
+            }
+            localStorage.setItem('nav-data', JSON.stringify(DEFAULT_DATA));
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function setData(data) {
+            localStorage.setItem('nav-data', JSON.stringify(data));
+        }
+
+        let data = getData();
+        let editGroupIndex = null; // 正在编辑的分组索引
+
+        function render() {
+            const list = document.getElementById('groupList');
+            if (data.length === 0) {
+                list.innerHTML = `<div class="empty-state">
+                    <i class="ri-inbox-line"></i>
+                    <p>还没有分组，点击上方按钮新增</p>
+                </div>`;
+                return;
+            }
+            list.innerHTML = data.map((group, gi) => `
+                <div class="group-card" data-index="${gi}">
+                    <div class="group-header" onclick="toggleGroup(${gi})">
+                        <span class="drag-handle"><i class="ri-draggable"></i></span>
+                        <i class="${group.icon} group-icon"></i>
+                        <input class="group-title-input" value="${escapeHtml(group.title)}" 
+                               onclick="event.stopPropagation()"
+                               onchange="updateGroupTitle(${gi}, this.value)"
+                               placeholder="分组名称">
+                        <select class="icon-select" onclick="event.stopPropagation()" onchange="updateGroupIcon(${gi}, this.value)">
+                            ${iconOptions(group.icon)}
+                        </select>
+                        <div class="group-actions" onclick="event.stopPropagation()">
+                            <button class="btn-icon" onclick="addLink(${gi})" title="添加链接"><i class="ri-add-line"></i></button>
+                            <button class="btn-icon danger" onclick="deleteGroup(${gi})" title="删除分组"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </div>
+                    <div class="group-body" id="groupBody${gi}">
+                        ${group.links.map((link, li) => `
+                            <div class="link-row">
+                                <input class="link-name-input" value="${escapeHtml(link.name)}" placeholder="链接名称"
+                                       onchange="updateLink(${gi}, ${li}, 'name', this.value)">
+                                <input class="link-url-input" value="${escapeHtml(link.url)}" placeholder="链接地址"
+                                       onchange="updateLink(${gi}, ${li}, 'url', this.value)">
+                                <select class="link-tag-select" onchange="updateLink(${gi}, ${li}, 'tag', this.value)">
+                                    <option value="">无标签</option>
+                                    <option value="生产" ${link.tag === '生产' ? 'selected' : ''}>生产</option>
+                                    <option value="测试" ${link.tag === '测试' ? 'selected' : ''}>测试</option>
+                                    <option value="UAT" ${link.tag === 'UAT' ? 'selected' : ''}>UAT</option>
+                                </select>
+                                <button class="btn-icon danger" onclick="deleteLink(${gi}, ${li})" title="删除链接"><i class="ri-close-line"></i></button>
+                            </div>
+                        `).join('')}
+                        <button class="add-link-btn" onclick="addLink(${gi})">
+                            <i class="ri-add-line"></i> 添加链接
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function iconOptions(current) {
+            const icons = [
+                'ri-building-4-line', 'ri-code-s-slash-line', 'ri-file-cloud-line',
+                'ri-robot-line', 'ri-government-line', 'ri-shield-check-line',
+                'ri-file-list-3-line', 'ri-customer-service-2-line', 'ri-vip-crown-line',
+                'ri-tools-line', 'ri-database-2-line', 'ri-cloud-line',
+                'ri-global-line', 'ri-smartphone-line', 'ri-pie-chart-line',
+                'ri-layout-masonry-line', 'ri-compass-3-fill'
+            ];
+            return icons.map(i => `<option value="${i}" ${i === current ? 'selected' : ''}>${i.replace('ri-','').replace('-line','').replace('-fill','')}</option>`).join('');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function toggleGroup(gi) {
+            const body = document.getElementById('groupBody' + gi);
+            if (body) body.style.display = body.style.display === 'none' ? '' : 'none';
+        }
+
+        function updateGroupTitle(gi, val) {
+            data[gi].title = val;
+        }
+
+        function updateGroupIcon(gi, val) {
+            data[gi].icon = val;
+            render();
+        }
+
+        function updateLink(gi, li, key, val) {
+            data[gi].links[li][key] = val;
+        }
+
+        function addLink(gi) {
+            data[gi].links.push({ name: '新链接', url: '', tag: '' });
+            render();
+        }
+
+        function deleteLink(gi, li) {
+            if (!confirm('确定删除该链接？')) return;
+            data[gi].links.splice(li, 1);
+            render();
+        }
+
+        function deleteGroup(gi) {
+            if (!confirm(`确定删除分组「${data[gi].title}」及其所有链接？`)) return;
+            data.splice(gi, 1);
+            render();
+        }
+
+        function showAddGroupModal() {
+            editGroupIndex = null;
+            document.getElementById('groupModalTitle').textContent = '新增分组';
+            document.getElementById('groupNameInput').value = '';
+            document.getElementById('groupIconInput').value = 'ri-building-4-line';
+            document.getElementById('groupModal').style.display = 'flex';
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').style.display = 'none';
+        }
+
+        function confirmGroupModal() {
+            const name = document.getElementById('groupNameInput').value.trim();
+            const icon = document.getElementById('groupIconInput').value;
+            if (!name) { alert('请输入分组名称'); return; }
+            if (editGroupIndex !== null) {
+                data[editGroupIndex].title = name;
+                data[editGroupIndex].icon = icon;
+            } else {
+                data.push({
+                    id: 'group_' + Date.now(),
+                    title: name,
+                    icon: icon,
+                    links: []
+                });
+            }
+            closeGroupModal();
+            render();
+        }
+
+        function saveAll() {
+            setData(data);
+            alert('保存成功！导航页面已更新。');
+            location.href = 'index.html';
+        }
+
+        render();
+    </script>
+</body>
+</html>

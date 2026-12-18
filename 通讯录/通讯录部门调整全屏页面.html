@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通讯录部门调整</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Microsoft+YaHei:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const OrganizationPersonModal = ({ isOpen, onClose, onSelect }) => {
+            const [selectedMembers, setSelectedMembers] = useState([]);
+            const [organizationData, setOrganizationData] = useState([
+                { id: 1, name: '北京首都创业集团有限公司', expanded: true, level: 0, children: [
+                    { id: 2, name: '集团总部', expanded: true, level: 1, children: [
+                        { id: 3, name: '集团领导', expanded: true, level: 2, children: [] },
+                        { id: 4, name: '督查专员', expanded: false, level: 2, children: [] },
+                        { id: 5, name: '办公室（党办、督办、总办、机关党办、工会办）', expanded: true, level: 2, children: [
+                            { id: 401, name: '张xx', department: '办公室（党办、督办、总办、机关党办、工会办）', extension: '0001', direct: '021-00000001', shortCode: '001', mobile: '13800000001', notes: '董事长' },
+                            { id: 402, name: '李xx', department: '办公室（党办、督办、总办、机关党办、工会办）', extension: '0002', direct: '021-00000002', shortCode: '002', mobile: '13800000002', notes: '总经理' },
+                            { id: 403, name: '王xx', department: '办公室（党办、督办、总办、机关党办、工会办）', extension: '0003', direct: '021-00000003', shortCode: '003', mobile: '13800000003', notes: '副总经理' }
+                            ] },
+                        { id: 6, name: '党委组织部（巡察工作办公室）', expanded: false, level: 2, children: [] },
+                        { id: 7, name: '党委宣传部（信访维稳办）', expanded: false, level: 2, children: [] },
+                        { id: 8, name: '兼岗部门', expanded: false, level: 2, children: [] },
+                        { id: 9, name: '文体事业2部', expanded: false, level: 2, children: [] },
+                        { id: 10, name: '纪察监察专员办公室', expanded: false, level: 2, children: [] },
+                        { id: 11, name: '人力资源部', expanded: false, level: 2, children: [] },
+                        { id: 12, name: '战略发展部（科技创新工作促进办公室）', expanded: false, level: 2, children: [] },
+                        { id: 13, name: '产业发展部（不动产管理部）', expanded: false, level: 2, children: [] },
+                        { id: 14, name: '文体事业部', expanded: false, level: 2, children: [] },
+                        { id: 15, name: '资本运营部（金融监管部）', expanded: false, level: 2, children: [] },
+                        { id: 16, name: '财务部', expanded: false, level: 2, children: [] },
+                        { id: 17, name: '办公室（党办、督办、总办、机关党办、工会办）', expanded: false, level: 2, children: [] },
+                        { id: 18, name: '党委组织部（国家工作办公室）', expanded: false, level: 2, children: [] },
+                        { id: 19, name: '党委宣传部（信访办信访办）', expanded: false, level: 2, children: [] },
+                        { id: 20, name: '纪检监察专员办公室', expanded: false, level: 2, children: [] },
+                        { id: 21, name: '人力资源部', expanded: false, level: 2, children: [] },
+                        { id: 22, name: '战略发展部（科技创新工作促进办公室）', expanded: false, level: 2, children: [] },
+                        { id: 23, name: '产业发展部（不动产管理部）', expanded: false, level: 2, children: [] },
+                        { id: 24, name: '文化事业部', expanded: false, level: 2, children: [] },
+                        { id: 25, name: '资本运营部', expanded: false, level: 2, children: [] },
+                        { id: 26, name: '财务部（金融监管部）', expanded: false, level: 2, children: [] },
+                        { id: 27, name: '资产管理部', expanded: false, level: 2, children: [] },
+                        { id: 28, name: '企业管理部（风险监管部、信息化管理中心）', expanded: false, level: 2, children: [] },
+                        { id: 29, name: '法律合规部', expanded: false, level: 2, children: [] },
+                        { id: 30, name: '审计部', expanded: false, level: 2, children: [] },
+                       
+                    ] }
+                ]}
+            ]);
+            
+            const handleToggleOrgTree = (orgId) => {
+                const toggleNode = (node) => {
+                    if (node.id === orgId) {
+                        return { ...node, expanded: !node.expanded };
+                    }
+                    if (node.children && node.children.length > 0) {
+                        return { ...node, children: node.children.map(toggleNode) };
+                    }
+                    return node;
+                };
+
+                setOrganizationData(prev => prev.map(toggleNode));
+            };
+
+            const handleMemberSelect = (member) => {
+                const getAllChildren = (item) => {
+                    let children = [];
+                    if (item.children && item.children.length > 0) {
+                        item.children.forEach(child => {
+                            children.push(child);
+                            children = children.concat(getAllChildren(child));
+                        });
+                    }
+                    return children;
+                };
+
+                const isSelected = selectedMembers.find(m => m.id === member.id);
+                const children = getAllChildren(member);
+                
+                if (isSelected) {
+                    const childIds = children.map(c => c.id);
+                    setSelectedMembers(selectedMembers.filter(m => m.id !== member.id && !childIds.includes(m.id)));
+                } else {
+                    const newMembers = [...selectedMembers, member, ...children];
+                    setSelectedMembers(newMembers);
+                }
+            };
+
+            const handleAddMembersToDepartment = () => {
+                if (selectedMembers.length > 0) {
+                    onSelect(selectedMembers);
+                    setSelectedMembers([]);
+                    onClose();
+                }
+            };
+
+            if (!isOpen) return null;
+
+            const renderTreeItem = (item, level = 0) => {
+                return (
+                    <div key={item.id}>
+                        <div className={`flex items-center py-2 px-${level * 4 + 2} border-b last:border-b-0 ${
+                            selectedMembers.find(m => m.id === item.id) ? 'bg-blue-50' : ''
+                        }`}>
+                            <input 
+                                type="checkbox" 
+                                checked={selectedMembers.find(m => m.id === item.id)}
+                                onChange={() => handleMemberSelect(item)}
+                                className="mr-2"
+                            />
+                            <span className="flex-1 overflow-hidden whitespace-nowrap text-ellipsis" title={item.name}>{item.name}</span>
+                            {item.children && item.children.length > 0 && (
+                                <i 
+                                    className={`fas ${item.expanded ? 'fa-caret-down' : 'fa-caret-right'} text-xs cursor-pointer`}
+                                    onClick={() => handleToggleOrgTree(item.id)}
+                                ></i>
+                            )}
+                        </div>
+                        {item.expanded && item.children && item.children.map(child => (
+                            renderTreeItem(child, level + 1)
+                        ))}
+                    </div>
+                );
+            };
+
+            return (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-lg w-[800px] h-[500px] overflow-hidden">
+                        <div className="flex items-center justify-between p-4 border-b">
+                            <h2 className="text-xl font-bold">组织机构人员选择</h2>
+                            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+                                <i className="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div className="p-4 h-[380px] overflow-hidden">
+                            <div className="border rounded p-3 h-full">
+                                <div className="flex h-full">
+                                    <div className="w-1/2 border-r-2 border-gray-200 pr-4 overflow-y-auto">
+                                        {organizationData.map(item => renderTreeItem(item))}
+                                    </div>
+                                    <div className="w-1/2 pl-4 overflow-y-auto">
+                                        <div className="h-full">
+                                            {selectedMembers.length > 0 ? (
+                                                <div>
+                                                    {selectedMembers.map(member => (
+                                                        <div key={member.id} className="text-sm py-1 font-medium">{member.name}</div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <div className="text-gray-500 text-sm">暂无选择人员</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex justify-end space-x-2 p-4">
+                            <button 
+                                onClick={onClose}
+                                className="px-4 py-2 border rounded hover:bg-gray-50"
+                            >
+                                取消
+                            </button>
+                            <button 
+                                onClick={handleAddMembersToDepartment}
+                                className="px-4 py-2 text-white rounded hover:opacity-90"
+                                style={{backgroundColor: '#D80C24'}}
+                            >
+                                确定
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const AddressBookDepartmentPage = () => {
+            const [departments, setDepartments] = useState([
+                { id: 1, name: '外部董事', expanded: false, children: [], members: [
+                    { id: 101, name: '张三', department: '外部董事', extension: '8888', direct: '021-88888888', shortCode: '888', mobile: '13800138001', notes: '董事长' },
+                    { id: 102, name: '李四', department: '外部董事', extension: '8889', direct: '021-88888889', shortCode: '889', mobile: '13800138002', notes: '董事' },
+                    { id: 103, name: '王五', department: '外部董事', extension: '8890', direct: '021-88888890', shortCode: '890', mobile: '13800138003', notes: '董事' }
+                ] },
+                { id: 2, name: '董事会办公室', expanded: false, children: [], members: [] },
+                { id: 3, name: '办公室（党办、督办、总办、机关党办、工会办）', expanded: false, children: [
+                    { id: 301, name: '服务团队', expanded: false, children: [], members: [
+                        { id: 3011, name: '赵明', department: '服务团队', extension: '1001', direct: '021-10001001', shortCode: '101', mobile: '13900139001', notes: '组长' },
+                        { id: 3012, name: '钱伟', department: '服务团队', extension: '1002', direct: '021-10001002', shortCode: '102', mobile: '13900139002', notes: '成员' },
+                        { id: 3013, name: '孙强', department: '服务团队', extension: '1003', direct: '021-10001003', shortCode: '103', mobile: '13900139003', notes: '成员' },
+                        { id: 3014, name: '李磊', department: '服务团队', extension: '1004', direct: '021-10001004', shortCode: '104', mobile: '13900139004', notes: '成员' },
+                        { id: 3015, name: '周洋', department: '服务团队', extension: '1005', direct: '021-10001005', shortCode: '105', mobile: '13900139005', notes: '成员' }
+                    ] },
+                    { id: 302, name: '司机班', expanded: false, children: [], members: [] }
+                ], members: [] },
+                { id: 4, name: '党委组织部（国家工作办公室）', expanded: false, children: [], members: [] },
+                { id: 5, name: '党委宣传部（信访办信访办）', expanded: false, children: [], members: [] },
+                { id: 6, name: '纪检监察专员办公室', expanded: false, children: [], members: [] },
+                { id: 7, name: '人力资源部', expanded: false, children: [], members: [] },
+                { id: 8, name: '战略发展部（科技创新工作促进办公室）', expanded: false, children: [], members: [] },
+                { id: 9, name: '产业发展部（不动产管理部）', expanded: false, children: [], members: [] },
+                { id: 10, name: '文化事业部', expanded: false, children: [], members: [] },
+                { id: 11, name: '资本运营部', expanded: false, children: [], members: [] },
+                { id: 12, name: '财务部（金融监管部）', expanded: false, children: [], members: [] },
+                { id: 13, name: '资产管理部', expanded: false, children: [], members: [] },
+                { id: 14, name: '企业管理部（风险监管部、信息化管理中心）', expanded: false, children: [], members: [] },
+                { id: 15, name: '法律合规部', expanded: false, children: [], members: [] },
+                { id: 16, name: '审计部', expanded: false, children: [], members: [] }
+            ]);
+
+            const [selectedDepartment, setSelectedDepartment] = useState(null);
+            const [isModalOpen, setIsModalOpen] = useState(false);
+            const [selectedOrgMembers, setSelectedOrgMembers] = useState([]);
+
+            const [memberData, setMemberData] = useState({
+                name: '',
+                department: '',
+                extension: '',
+                direct: '',
+                shortCode: '',
+                mobile: '',
+                notes: ''
+            });
+
+            const handleDepartmentMoveUp = (index) => {
+                if (index > 0) {
+                    const newDepartments = [...departments];
+                    [newDepartments[index], newDepartments[index - 1]] = [newDepartments[index - 1], newDepartments[index]];
+                    setDepartments(newDepartments);
+                }
+            };
+
+            const handleDepartmentMoveDown = (index) => {
+                if (index < departments.length - 1) {
+                    const newDepartments = [...departments];
+                    [newDepartments[index], newDepartments[index + 1]] = [newDepartments[index + 1], newDepartments[index]];
+                    setDepartments(newDepartments);
+                }
+            };
+
+            const handleAddMembersToDepartment = () => {
+                if (selectedDepartment) {
+                    setDepartments(departments.map(dept => 
+                        dept.id === selectedDepartment.id 
+                            ? { ...dept, members: [...dept.members, ...selectedOrgMembers] }
+                            : dept
+                    ));
+                    setSelectedOrgMembers([]);
+                }
+            };
+
+            const handleRemoveMemberFromDepartment = (deptId, memberId) => {
+                setDepartments(departments.map(dept => 
+                    dept.id === deptId 
+                        ? { ...dept, members: dept.members.filter(m => m.id !== memberId) }
+                        : dept
+                ));
+            };
+
+            const handleMemberFieldChange = (field, value) => {
+                setMemberData(prev => ({ ...prev, [field]: value }));
+            };
+
+            const handleSaveMember = () => {
+                if (selectedDepartment) {
+                    const newMember = {
+                        id: Date.now(),
+                        ...memberData
+                    };
+                    setDepartments(departments.map(dept => 
+                        dept.id === selectedDepartment.id 
+                            ? { ...dept, members: [...dept.members, newMember] }
+                            : dept
+                    ));
+                    setMemberData({
+                        name: '',
+                        department: selectedDepartment.name,
+                        extension: '',
+                        direct: '',
+                        shortCode: '',
+                        mobile: '',
+                        notes: ''
+                    });
+                }
+            };
+
+            const handleDeleteSelectedMembers = () => {
+                if (selectedDepartment) {
+                    const selectedMemberIds = Array.from(document.querySelectorAll('input[name="memberSelect"]:checked')).map(input => parseInt(input.value));
+                    
+                    setDepartments(departments.map(dept => 
+                        dept.id === selectedDepartment.id 
+                            ? { ...dept, members: dept.members.filter(m => !selectedMemberIds.includes(m.id)) }
+                            : dept
+                    ));
+                }
+            };
+
+            const handleDragStart = (e, member) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('memberId', member.id);
+            };
+
+            const handleDragOver = (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            };
+
+            const handleDrop = (e, targetMember) => {
+                e.preventDefault();
+                const sourceMemberId = parseInt(e.dataTransfer.getData('memberId'));
+                if (sourceMemberId === targetMember.id) return;
+
+                const sourceIndex = selectedDepartment.members.findIndex(m => m.id === sourceMemberId);
+                const targetIndex = selectedDepartment.members.findIndex(m => m.id === targetMember.id);
+
+                const newMembers = [...selectedDepartment.members];
+                const [removed] = newMembers.splice(sourceIndex, 1);
+                newMembers.splice(targetIndex, 0, removed);
+
+                setDepartments(departments.map(dept => 
+                    dept.id === selectedDepartment.id 
+                        ? { ...dept, members: newMembers }
+                        : dept
+                ));
+            };
+
+            const handleDragEnd = () => {
+                // 清除拖拽状态
+            };
+
+            const renderDepartmentTree = (items, level = 0) => {
+                return items.map((item, index) => (
+                    <div key={item.id} className="mb-2">
+                        <div
+                            className={`flex items-center justify-between hover:bg-gray-50 p-2 rounded cursor-pointer ${
+                                selectedDepartment?.id === item.id ? 'bg-blue-50 border border-blue-300' : ''
+                            }`}
+                            style={{marginLeft: `${level * 16}px`}}
+                            onClick={() => handleDepartmentSelect(item)}
+                        >
+                            <div className="flex items-center space-x-2 flex-1 min-w-0">
+                                {item.children && item.children.length > 0 && (
+                                    <i
+                                        className={`fas ${item.expanded ? 'fa-caret-down' : 'fa-caret-right'} text-xs cursor-pointer mr-1`}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            toggleDepartmentExpand(item.id);
+                                        }}
+                                    ></i>
+                                )}
+                                <i className="fas fa-folder text-blue-500 text-sm"></i>
+                                <span className="overflow-hidden whitespace-nowrap text-ellipsis flex-1" title={item.name} style={{maxWidth: '240px'}}>
+                                    {item.name}
+                                </span>
+                            </div>
+                            <div className="flex items-center space-x-2 ml-2">
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        const span = e.currentTarget.parentElement.previousElementSibling.querySelector('span');
+                                        const input = document.createElement('input');
+                                        input.type = 'text';
+                                        input.value = item.name;
+                                        input.className = 'border-none outline-none overflow-hidden whitespace-nowrap text-ellipsis bg-transparent flex-1';
+                                        input.style.maxWidth = '120px';
+                                        input.title = item.name;
+
+                                        span.replaceWith(input);
+                                        input.focus();
+                                        input.select();
+
+                                        const saveEdit = () => {
+                                            updateDepartmentName(item.id, input.value);
+                                            input.replaceWith(span);
+                                        };
+
+                                        input.addEventListener('blur', saveEdit);
+                                        input.addEventListener('keydown', (e) => {
+                                            if (e.key === 'Enter') {
+                                                saveEdit();
+                                            }
+                                        });
+                                    }}
+                                    className="text-blue-500 hover:text-blue-700"
+                                >
+                                    <i className="fas fa-edit text-xs"></i>
+                                </button>
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleDepartmentDelete(item.id);
+                                    }}
+                                    className="text-red-500 hover:text-red-700"
+                                >
+                                    <i className="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {item.expanded && item.children && item.children.length > 0 && (
+                            <div>
+                                {renderDepartmentTree(item.children, level + 1)}
+                            </div>
+                        )}
+                    </div>
+                ));
+            };
+
+            const toggleDepartmentExpand = (deptId) => {
+                const toggleNode = (node) => {
+                    if (node.id === deptId) {
+                        return { ...node, expanded: !node.expanded };
+                    }
+                    if (node.children && node.children.length > 0) {
+                        return { ...node, children: node.children.map(toggleNode) };
+                    }
+                    return node;
+                };
+
+                setDepartments(prev => prev.map(toggleNode));
+            };
+
+            const updateDepartmentName = (deptId, newName) => {
+                const updateNode = (node) => {
+                    if (node.id === deptId) {
+                        return { ...node, name: newName };
+                    }
+                    if (node.children && node.children.length > 0) {
+                        return { ...node, children: node.children.map(updateNode) };
+                    }
+                    return node;
+                };
+
+                setDepartments(prev => prev.map(updateNode));
+            };
+
+            const handleDepartmentSelect = (dept) => {
+                setSelectedDepartment(dept);
+                setMemberData({
+                    name: '',
+                    department: dept.name,
+                    extension: '',
+                    direct: '',
+                    shortCode: '',
+                    mobile: '',
+                    notes: ''
+                });
+            };
+
+            const handleDepartmentNameEdit = (deptId, newName) => {
+                const updateNode = (node) => {
+                    if (node.id === deptId) {
+                        return { ...node, name: newName };
+                    }
+                    if (node.children && node.children.length > 0) {
+                        return { ...node, children: node.children.map(updateNode) };
+                    }
+                    return node;
+                };
+
+                setDepartments(prev => prev.map(updateNode));
+            };
+
+            const handleDepartmentDelete = (deptId) => {
+                const deleteNode = (nodes) => {
+                    return nodes.filter(node => {
+                        if (node.id === deptId) return false;
+                        if (node.children && node.children.length > 0) {
+                            node.children = deleteNode(node.children);
+                        }
+                        return true;
+                    });
+                };
+
+                setDepartments(deleteNode([...departments]));
+                if (selectedDepartment?.id === deptId) {
+                    setSelectedDepartment(null);
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-100">
+                    {/* 顶部导航栏 */}
+                    <div className="bg-white p-4 shadow-sm border-b">
+                        <div className="flex items-center justify-between">
+                            <h1 className="text-2xl font-bold">通讯录分组设置</h1>
+                            <button 
+                                className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
+                                onClick={() => window.history.back()}
+                            >
+                                返回
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex h-[calc(100vh-80px)]">
+                        {/* 左侧部门列表 */}
+                        <div className="w-1/4 bg-white border-r p-4 overflow-y-auto">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="font-bold">通讯录部门</h3>
+                                <button 
+                                    onClick={() => {
+                                        const newDept = {
+                                            id: Date.now(),
+                                            name: '新部门',
+                                            members: []
+                                        };
+                                        setDepartments([...departments, newDept]);
+                                    }}
+                                    className="text-white px-2 py-1 rounded text-sm hover:opacity-90"
+                                    style={{backgroundColor: '#D80C24'}}
+                                >
+                                    <i className="fas fa-plus mr-1"></i>新增部门
+                                </button>
+                            </div>
+                            
+                            <div className="border rounded p-3">
+                                {renderDepartmentTree(departments)}
+                            </div>
+                        </div>
+
+                        {/* 右侧人员列表 */}
+                        <div className="flex-1 bg-white p-4 overflow-y-auto">
+                            {selectedDepartment ? (
+                                <>
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-lg font-bold">{selectedDepartment.name} - 人员管理</h3>
+                                        <div className="flex space-x-2">
+                                            <button 
+                                                onClick={() => setIsModalOpen(true)}
+                                                className="text-white px-3 py-1 rounded text-sm hover:opacity-90"
+                                                style={{backgroundColor: '#D80C24'}}
+                                            >
+                                                <i className="fas fa-user-plus mr-1"></i>增加用户
+                                            </button>
+                                            <button 
+                                                onClick={handleDeleteSelectedMembers}
+                                                className="text-white px-3 py-1 rounded text-sm hover:opacity-90"
+                                                style={{backgroundColor: '#D80C24'}}
+                                                disabled={selectedDepartment.members.length === 0}
+                                            >
+                                                <i className="fas fa-user-minus mr-1"></i>删除用户
+                                            </button>
+                                            <button 
+                                                className="text-white px-3 py-1 rounded text-sm hover:opacity-90"
+                                                style={{backgroundColor: '#D80C24'}}
+                                            >
+                                                <i className="fas fa-exchange-alt mr-1"></i>调整分组
+                                            </button>
+                                            <button 
+                                                onClick={handleSaveMember}
+                                                className="text-white px-3 py-1 rounded text-sm hover:opacity-90"
+                                                style={{backgroundColor: '#D80C24'}}
+                                                disabled={!memberData.name}
+                                            >
+                                                <i className="fas fa-save mr-1"></i>保存
+                                            </button>
+                                            <button 
+                                                className="text-white px-3 py-1 rounded text-sm hover:opacity-90"
+                                                style={{backgroundColor: '#D80C24'}}
+                                            >
+                                                <i className="fas fa-eye mr-1"></i>预览
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* 人员信息编辑表单已移除 */}
+
+                                    {/* 人员列表 */}
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full border-collapse">
+                                            <thead>
+                                                <tr className="bg-gray-50">
+                                                    <th className="border p-2 text-left">
+                                                        <input type="checkbox" className="mr-2" />
+                                                    </th>
+                                                    <th className="border p-2 text-left">姓名</th>
+                                                    <th className="border p-2 text-left">部门</th>
+                                                    <th className="border p-2 text-left">分机</th>
+                                                    <th className="border p-2 text-left">直拨</th>
+                                                    <th className="border p-2 text-left">短码</th>
+                                                    <th className="border p-2 text-left">手机</th>
+                                                    <th className="border p-2 text-left">备注</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {selectedDepartment.members.length > 0 ? (
+                                                    selectedDepartment.members.map(member => (
+                                                        <tr key={member.id} className="hover:bg-gray-50" draggable onDragStart={(e) => handleDragStart(e, member)} onDragOver={handleDragOver} onDrop={(e) => handleDrop(e, member)} onDragEnd={handleDragEnd}>
+                                                            <td className="border p-2">
+                                                                <input type="checkbox" name="memberSelect" value={member.id} />
+                                                            </td>
+                                                            <td className="border p-2">
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={member.name}
+                                                                    onChange={(e) => {
+                                                                        const newMembers = selectedDepartment.members.map(m => 
+                                                                            m.id === member.id ? { ...m, name: e.target.value } : m
+                                                                        );
+                                                                        const newDepts = departments.map(dept => 
+                                                                            dept.id === selectedDepartment.id 
+                                                                                ? { ...dept, members: newMembers }
+                                                                                : dept
+                                                                        );
+                                                                        setDepartments(newDepts);
+                                                                    }}
+                                                                    className="w-full border rounded px-2 py-1"
+                                                                />
+                                                            </td>
+                                                            <td className="border p-2">
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={member.department}
+                                                                    onChange={(e) => {
+                                                                        const newMembers = selectedDepartment.members.map(m => 
+                                                                            m.id === member.id ? { ...m, department: e.target.value } : m
+                                                                        );
+                                                                        const newDepts = departments.map(dept => 
+                                                                            dept.id === selectedDepartment.id 
+                                                                                ? { ...dept, members: newMembers }
+                                                                                : dept
+                                                                        );
+                                                                        setDepartments(newDepts);
+                                                                    }}
+                                                                    className="w-full border rounded px-2 py-1"
+                                                                />
+                                                            </td>
+                                                            <td className="border p-2">
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={member.extension}
+                                                                    onChange={(e) => {
+                                                                        const newMembers = selectedDepartment.members.map(m => 
+                                                                            m.id === member.id ? { ...m, extension: e.target.value } : m
+                                                                        );
+                                                                        const newDepts = departments.map(dept => 
+                                                                            dept.id === selectedDepartment.id 
+                                                                                ? { ...dept, members: newMembers }
+                                                                                : dept
+                                                                        );
+                                                                        setDepartments(newDepts);
+                                                                    }}
+                                                                    className="w-full border rounded px-2 py-1"
+                                                                />
+                                                            </td>
+                                                            <td className="border p-2">
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={member.direct}
+                                                                    onChange={(e) => {
+                                                                        const newMembers = selectedDepartment.members.map(m => 
+                                                                            m.id === member.id ? { ...m, direct: e.target.value } : m
+                                                                        );
+                                                                        const newDepts = departments.map(dept => 
+                                                                            dept.id === selectedDepartment.id 
+                                                                                ? { ...dept, members: newMembers }
+                                                                                : dept
+                                                                        );
+                                                                        setDepartments(newDepts);
+                                                                    }}
+                                                                    className="w-full border rounded px-2 py-1"
+                                                                />
+                                                            </td>
+                                                            <td className="border p-2">
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={member.shortCode}
+                                                                    onChange={(e) => {
+                                                                        const newMembers = selectedDepartment.members.map(m => 
+                                                                            m.id === member.id ? { ...m, shortCode: e.target.value } : m
+                                                                        );
+                                                                        const newDepts = departments.map(dept => 
+                                                                            dept.id === selectedDepartment.id 
+                                                                                ? { ...dept, members: newMembers }
+                                                                                : dept
+                                                                        );
+                                                                        setDepartments(newDepts);
+                                                                    }}
+                                                                    className="w-full border rounded px-2 py-1"
+                                                                />
+                                                            </td>
+                                                            <td className="border p-2">
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={member.mobile}
+                                                                    onChange={(e) => {
+                                                                        const newMembers = selectedDepartment.members.map(m => 
+                                                                            m.id === member.id ? { ...m, mobile: e.target.value } : m
+                                                                        );
+                                                                        const newDepts = departments.map(dept => 
+                                                                            dept.id === selectedDepartment.id 
+                                                                                ? { ...dept, members: newMembers }
+                                                                                : dept
+                                                                        );
+                                                                        setDepartments(newDepts);
+                                                                    }}
+                                                                    className="w-full border rounded px-2 py-1"
+                                                                />
+                                                            </td>
+                                                            <td className="border p-2">
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={member.notes}
+                                                                    onChange={(e) => {
+                                                                        const newMembers = selectedDepartment.members.map(m => 
+                                                                            m.id === member.id ? { ...m, notes: e.target.value } : m
+                                                                        );
+                                                                        const newDepts = departments.map(dept => 
+                                                                            dept.id === selectedDepartment.id 
+                                                                                ? { ...dept, members: newMembers }
+                                                                                : dept
+                                                                        );
+                                                                        setDepartments(newDepts);
+                                                                    }}
+                                                                    className="w-full border rounded px-2 py-1"
+                                                                />
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                ) : (
+                                                    <tr>
+                                                        <td colSpan="9" className="border p-4 text-center text-gray-500">暂无人员数据</td>
+                                                    </tr>
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="flex items-center justify-center h-full">
+                                    <div className="text-center">
+                                        <i className="fas fa-folder-open text-6xl text-gray-300 mb-4"></i>
+                                        <p className="text-gray-500">请从左侧选择一个部门以查看人员列表</p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* 组织机构人员弹窗 */}
+                    <OrganizationPersonModal 
+                        isOpen={isModalOpen} 
+                        onClose={() => setIsModalOpen(false)} 
+                        onSelect={handleAddMembersToDepartment}
+                    />
+                </div>
+            );
+        };
+
+        ReactDOM.render(<AddressBookDepartmentPage />, document.getElementById('root'));
+    </script>
+</body>
+</html>

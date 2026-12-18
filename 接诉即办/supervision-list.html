@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务督办单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* 左侧导航 */
+        .sidebar {
+            width: 180px;
+            background-color: #fff;
+            border-right: 1px solid #e8e8e8;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: '🏠';
+            margin-right: 8px;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .menu-item::before {
+            margin-right: 8px;
+        }
+
+        .menu-item:hover {
+            background-color: #fef0f0;
+        }
+
+        .menu-item.active {
+            background-color: #fef0f0;
+            border-left-color: #e63f32;
+            color: #e63f32;
+        }
+
+        .menu-group {
+            margin-top: 10px;
+        }
+
+        .menu-group-title {
+            padding: 10px 20px;
+            font-size: 12px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-group-title::after {
+            content: '▼';
+            font-size: 10px;
+        }
+
+        /* 右侧内容区 */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            background-color: #f5f5f5;
+        }
+
+        .page-header {
+            background-color: #fff;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .page-title-icon {
+            width: 30px;
+            height: 30px;
+            background-color: #e63f32;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .page-title h1 {
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: #999;
+            margin-left: 40px;
+        }
+
+        .filter-section {
+            background-color: #fff;
+            margin: 20px 30px;
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 40px;
+            margin-bottom: 15px;
+        }
+
+        .filter-item {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-item.date-range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-item.date-range label {
+            width: 120px;
+            flex-shrink: 0;
+        }
+
+        .filter-item.date-range .date-inputs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .filter-item.date-range input[type="date"] {
+            flex: 1;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #333;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 2px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 8px 30px;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #e63f32;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #d32f2f;
+        }
+
+        .btn-link {
+            background: none;
+            color: #1890ff;
+            text-decoration: none;
+        }
+
+        .table-section {
+            background-color: #fff;
+            margin: 0 30px 30px;
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background-color: #fafafa;
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        td {
+            padding: 16px 8px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 12px;
+        }
+
+        .status-completed {
+            background-color: #f0f9ff;
+            color: #1890ff;
+        }
+
+        .supervision-badge {
+            background-color: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #52c41a;
+            transition: width 0.3s;
+        }
+
+        .link {
+            color: #1890ff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .page-btn {
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            background-color: #fff;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        .page-btn.active {
+            background-color: #e63f32;
+            color: #fff;
+            border-color: #e63f32;
+        }
+
+        .comment-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧导航 -->
+        <div class="sidebar">
+            <div class="logo">首页</div>
+            
+            <div class="menu-item">
+                <span>📋 待办工作(0)</span>
+            </div>
+            
+            <div class="menu-item">
+                <span>🔍 台账查询</span>
+            </div>
+            
+            <div class="menu-item">
+                <span>👤 工单列表-管理员</span>
+            </div>
+            
+            <div class="menu-item active">
+                <span>📌 任务督办单</span>
+            </div>
+            
+            <div class="menu-item">
+                <span>🌙 夜查列表</span>
+            </div>
+            
+            <div class="menu-group">
+                <div class="menu-group-title">📊 台账报表</div>
+            </div>
+            
+            <div class="menu-group">
+                <div class="menu-group-title">⚙️ 系统管理</div>
+            </div>
+        </div>
+
+        <!-- 右侧内容区 -->
+        <div class="main-content">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <div class="page-title">
+                    <div class="page-title-icon">📌</div>
+                    <h1>任务督办单</h1>
+                </div>
+                <div class="breadcrumb">首页 > 任务督办单</div>
+            </div>
+
+            <!-- 筛选区域 -->
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label>工单编号:</label>
+                        <input type="text" placeholder="请输入关键字">
+                    </div>
+                    <div class="filter-item">
+                        <label>来电号码:</label>
+                        <input type="text" placeholder="请输入关键字">
+                    </div>
+                </div>
+                
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label>状态:</label>
+                        <select>
+                            <option>全部</option>
+                            <option>办结</option>
+                            <option>处理中</option>
+                        </select>
+                    </div>
+                    <div class="filter-item date-range">
+                        <label>派单时间:</label>
+                        <div class="date-inputs">
+                            <input type="date">
+                            <span>到</span>
+                            <input type="date">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label>所属子公司:</label>
+                        <select>
+                            <option>请选择</option>
+                            <option>维建公司</option>
+                            <option>物业公司</option>
+                            <option>工程公司</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>项目名称:</label>
+                        <select>
+                            <option>请选择</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label>集团派单编号:</label>
+                        <input type="text" placeholder="请输入关键字">
+                    </div>
+                    <div class="filter-item">
+                        <label>承办单位:</label>
+                        <input type="text" placeholder="请输入关键字">
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label>督办状态:</label>
+                        <select>
+                            <option>全部</option>
+                            <option>督办中</option>
+                            <option>已完成</option>
+                        </select>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="filter-actions">
+                    <button class="btn btn-link" onclick="toggleFilter()">收起 ︿</button>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn btn-primary" onclick="searchData()">查询</button>
+                </div>
+            </div>
+
+            <!-- 表格区域 -->
+            <div class="table-section">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>截止天数</th>
+                            <th>工单编号</th>
+                            <th>来电号码</th>
+                            <th>标题</th>
+                            <th>处理进度</th>
+                            <th>派单时间</th>
+                            <th>截止时间</th>
+                            <th>项目名称</th>
+                            <th>集团派单编号</th>
+                            <th>承办单位</th>
+                            <th>督办状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><span class="comment-icon">💬 4</span></td>
+                            <td>网报-251226-042559</td>
+                            <td>保密</td>
+                            <td><a href="work-order-detail.html" class="link">清久路居民小区遗留问题...</a></td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%;"></div>
+                                </div>
+                            </td>
+                            <td>2025-12-26 14:55:53</td>
+                            <td>2026-01-02 23:59:59</td>
+                            <td>通久路</td>
+                            <td>LJ-202511226-00</td>
+                            <td>维建公司</td>
+                            <td><span class="supervision-badge">督办中</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination">
+                    <span>共 1 条</span>
+                    <button class="page-btn active">1</button>
+                    <span>50条/页 共1页</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        const mockData = [
+            {
+                id: 1,
+                comments: 4,
+                orderNo: '网报-251226-042559',
+                phone: '保密',
+                title: '清久路居民小区遗留问题...',
+                progress: 100,
+                assignTime: '2025-12-26 14:55:53',
+                deadline: '2026-01-02 23:59:59',
+                project: '通久路',
+                groupOrderNo: 'LJ-202511226-00',
+                department: '维建公司',
+                supervisionStatus: '督办中'
+            }
+        ];
+
+        // 渲染表格
+        function renderTable(data) {
+            const tbody = document.querySelector('#dataTable tbody');
+            tbody.innerHTML = data.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><span class="comment-icon">💬 ${item.comments}</span></td>
+                    <td>${item.orderNo}</td>
+                    <td>${item.phone}</td>
+                    <td><a href="work-order-detail.html?id=${item.id}" class="link">${item.title}</a></td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${item.progress}%;"></div>
+                        </div>
+                    </td>
+                    <td>${item.assignTime}</td>
+                    <td>${item.deadline}</td>
+                    <td>${item.project}</td>
+                    <td>${item.groupOrderNo}</td>
+                    <td>${item.department}</td>
+                    <td><span class="supervision-badge">${item.supervisionStatus}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // 查询功能
+        function searchData() {
+            // 这里可以添加实际的查询逻辑
+            console.log('执行查询');
+            renderTable(mockData);
+        }
+
+        // 切换筛选区域展开/收起
+        function toggleFilter() {
+            const filterRows = document.querySelectorAll('.filter-row');
+            const toggleBtn = event.target;
+            const isCollapsed = toggleBtn.textContent.includes('展开');
+            
+            filterRows.forEach((row, index) => {
+                if (index > 1) { // 保留前两行
+                    row.style.display = isCollapsed ? 'grid' : 'none';
+                }
+            });
+            
+            toggleBtn.textContent = isCollapsed ? '收起 ︿' : '展开 ︾';
+        }
+
+        // 初始化
+        renderTable(mockData);
+    </script>
+</body>
+</html>

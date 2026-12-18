@@ -1,0 +1,81 @@
+/**
+ * 魔方管理台设计系统 - CSS 变量导出
+ * 基于主色调 #BC1F1C
+ */
+:root {
+  /* 主色调 */
+  --color-primary: #BC1F1C;
+  --color-primary-rgb: 188, 31, 28;
+  --color-primary-light: #D64F4B;
+  --color-primary-dark: #961916;
+  
+  /* 状态色 */
+  --color-success: #52C41A;
+  --color-warning: #E6A23C;
+  --color-danger: #BC1F1C;
+  --color-info: #909399;
+  
+  /* 文字色 */
+  --color-text-primary: #303133;
+  --color-text-secondary: #909399;
+  --color-text-placeholder: #C0C4CC;
+  
+  /* 边框与背景 */
+  --color-border: #DCDFE6;
+  --color-background: #FFFFFF;
+  --color-background-gray: #F2F2F6;
+  --color-table-header-bg: #F5F7FA;
+  --color-table-hover: rgba(188, 31, 28, 0.08);
+  
+  /* 侧边栏 */
+  --color-sidebar-bg: #F5F7FA;
+  --color-sidebar-text: #666666;
+  --color-sidebar-active: #BC1F1C;
+  --color-sidebar-active-text: #FFFFFF;
+  
+  /* 按钮 */
+  --color-button-disabled: #E6E6E6;
+  
+  /* 字体 */
+  --font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-size-base: 14px;
+  --font-size-sm: 12px;
+  --font-size-lg: 16px;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+  --line-height-base: 1.5;
+  
+  /* 间距 */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 40px;
+  
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 50%;
+  
+  /* 阴影 */
+  --shadow-level-1: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-level-2: 0 4px 8px rgba(0, 0, 0, 0.1);
+  --shadow-level-3: 0 6px 12px rgba(0, 0, 0, 0.15);
+  --shadow-level-4: 0 8px 16px rgba(0, 0, 0, 0.2);
+  
+  /* 尺寸 */
+  --icon-small: 16px;
+  --icon-medium: 20px;
+  --icon-large: 24px;
+  --button-min-width: 60px;
+  --input-height: 36px;
+  --pagination-button-size: 32px;
+  
+  /* 表单 */
+  --form-label-width: 100px;
+  
+  /* 过渡 */
+  --transition-duration-fast: 0.2s;
+}

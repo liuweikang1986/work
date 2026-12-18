@@ -1,0 +1,154 @@
+/* 全局样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-background-gray);
+}
+
+/* 主要按钮悬浮态 */
+.el-button--primary:hover {
+  background-color: rgba(188, 31, 28, 0.7) !important;
+  border-color: rgba(188, 31, 28, 0.7) !important;
+}
+
+/* 常规/文本按钮悬浮态 */
+.el-button:hover:not(.el-button--primary) {
+  background-color: rgba(188, 31, 28, 0.1) !important;
+  color: var(--color-primary) !important;
+}
+
+/* Tab 选中项 */
+.el-tabs__active-bar {
+  height: 2px !important;
+  background-color: var(--color-primary) !important;
+}
+
+.el-tabs__item.is-active {
+  color: var(--color-primary) !important;
+  font-weight: normal !important;
+}
+
+/* 表格悬浮行 */
+.el-table--enable-row-hover .el-table__body tr:hover > td {
+  background-color: var(--color-table-hover) !important;
+}
+
+/* 卡片样式 */
+.card-container {
+  background-color: var(--color-background);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-level-1);
+}
+
+/* 页面标题 */
+.page-title {
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-lg);
+}
+
+/* 搜索区域 */
+.search-container {
+  background-color: var(--color-background);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+  box-shadow: var(--shadow-level-1);
+}
+
+/* 表格容器 */
+.table-container {
+  background-color: var(--color-background);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow-level-1);
+}
+
+/* 分页容器 */
+.pagination-container {
+  margin-top: var(--spacing-md);
+  text-align: right;
+}
+
+/* 统计卡片 */
+.stat-card {
+  background-color: var(--color-background);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-level-1);
+  text-align: center;
+}
+
+.stat-card .stat-value {
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.stat-card .stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-xs);
+}
+
+/* 状态标签 */
+.status-tag {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+
+.status-success {
+  background-color: rgba(82, 196, 26, 0.1);
+  color: var(--color-success);
+}
+
+.status-warning {
+  background-color: rgba(230, 162, 60, 0.1);
+  color: var(--color-warning);
+}
+
+.status-danger {
+  background-color: rgba(188, 31, 28, 0.1);
+  color: var(--color-danger);
+}
+
+/* 敏感数据脱敏 */
+.sensitive-data {
+  letter-spacing: 1px;
+}
+
+/* 图片上传组件 */
+.image-uploader .el-upload {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition-duration-fast);
+  width: 48px;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.image-uploader .el-upload:hover {
+  border-color: var(--color-primary);
+}
+
+/* 时间格式化辅助类 */
+.time-text {
+  font-family: monospace;
+  font-size: var(--font-size-sm);
+}

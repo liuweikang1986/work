@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>差旅报销收单 — 智能处理工作台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f5f6f8;color:#1a1a2e}
+.container{max-width:1440px;margin:0 auto;padding:20px;display:flex;flex-direction:column;height:100vh}
+
+/* Top bar */
+.top-bar{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-shrink:0}
+.steps{display:flex;gap:0;background:#fff;border-radius:12px;padding:6px;box-shadow:0 1px 3px rgba(0,0,0,0.06);flex:1}
+.step{flex:1;text-align:center;padding:10px 8px;border-radius:8px;font-size:12px;color:#999;cursor:pointer;transition:.2s}
+.step .num{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#e8e8ea;margin-bottom:2px;font-weight:600;font-size:10px}
+.step.active{color:#1a1a2e;background:#f0f2ff}
+.step.active .num{background:#4f46e5;color:#fff}
+.step.done{color:#555}
+.step.done .num{background:#22c55e;color:#fff}
+.btn-supplement{display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:500;border:1px dashed #4f46e5;background:#fafaff;color:#4f46e5;cursor:pointer;transition:.2s;white-space:nowrap;flex-shrink:0}
+.btn-supplement:hover{background:#f0f2ff}
+
+/* Panels */
+.panel{display:none;flex:1;overflow:hidden;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.panel.active{display:flex;flex-direction:column}
+
+/* ── STEP 0: UPLOAD ENTRY ── */
+.workspace{display:flex;flex:1;gap:16px;overflow:hidden}
+.upload-main{flex:1;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.upload-zone{border:2px dashed #c7c9d4;border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:.2s;background:#fafbfc;flex-shrink:0}
+.upload-zone:hover{border-color:#4f46e5;background:#fafaff}
+.upload-zone .icon{font-size:36px;margin-bottom:6px}
+.upload-zone .title{font-size:15px;font-weight:600;margin-bottom:4px}
+.upload-zone .hint{font-size:12px;color:#999}
+.upload-zone.dragover{border-color:#22c55e;background:#f0fdf4}
+.file-groups{flex:1;overflow-y:auto;background:#fff;border-radius:10px;border:1px solid #eee}
+.group-header{padding:10px 14px;font-size:12px;font-weight:600;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;position:sticky;top:0;background:#fff;z-index:1}
+.group-header .count{font-size:10px;font-weight:400;color:#888;margin-left:auto}
+.group-body{padding:4px 8px}
+.group-body.collapsed{display:none}
+.file-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:12px;transition:.2s}
+.file-row:hover{background:#f8f9fb}
+.file-row .f-preview{width:32px;height:32px;border-radius:4px;overflow:hidden;flex-shrink:0;cursor:pointer;background:#f0f0f0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e8e8ea}
+.file-row .f-preview img{width:100%;height:100%;object-fit:cover}
+.file-row .f-icon{font-size:16px;flex-shrink:0;width:32px;text-align:center}
+.file-row .f-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-row .f-size{font-size:10px;color:#999;flex-shrink:0}
+.file-row .f-source{font-size:9px;padding:1px 6px;border-radius:3px;flex-shrink:0}
+.source-url{background:#e0f2fe;color:#0369a1}
+.source-upload{background:#f0fdf4;color:#166534}
+.source-zip{background:#fef3c7;color:#92400e}
+.file-row .f-warn{font-size:10px;background:#fef2f2;color:#991b1b;padding:1px 6px;border-radius:3px;flex-shrink:0}
+.file-row .f-remove{color:#ccc;cursor:pointer;font-size:14px;flex-shrink:0;padding:0 4px}
+.file-row .f-remove:hover{color:#ef4444}
+.side-panel{width:280px;background:#fff;border-radius:10px;border:1px solid #eee;padding:14px;display:flex;flex-direction:column;gap:12px;flex-shrink:0;font-size:12px}
+.stat-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f8f8f8}
+.stat-row .val{font-weight:600}
+.stat-row .val.warn{color:#ef4444}
+
+.btn{display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;border:none;cursor:pointer;transition:.2s}
+.btn-primary{background:#4f46e5;color:#fff}
+.btn-primary:hover{background:#4338ca}
+.btn-primary:disabled{background:#c7c9d4;cursor:not-allowed}
+.btn-secondary{background:#f0f2ff;color:#4f46e5}
+.btn-ghost{background:transparent;color:#666}
+
+/* ── STEP 1: PROGRESS ── */
+.progress-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.progress-summary{display:flex;gap:16px;padding:14px 20px;background:#fff;border-bottom:1px solid #eee;flex-shrink:0}
+.ps-item{flex:1;text-align:center}
+.ps-item .val{font-size:22px;font-weight:700}
+.ps-item .lbl{font-size:11px;color:#888}
+.ps-item.ok .val{color:#22c55e}
+.ps-item.warn .val{color:#f59e0b}
+.ps-item.err .val{color:#ef4444}
+.phase-bar{display:flex;gap:6px;padding:10px 20px;background:#fff;border-bottom:1px solid #eee;flex-shrink:0}
+.phase-dot{flex:1;text-align:center;font-size:11px;padding:8px 4px;border-radius:6px;background:#f5f5f5;color:#999;transition:.3s}
+.phase-dot.active{background:#4f46e5;color:#fff}
+.phase-dot.done{background:#22c55e;color:#fff}
+.file-progress-area{flex:1;overflow-y:auto;padding:14px 20px;background:#fff}
+.badge-ok{background:#dcfce7;color:#166534}
+.badge-err{background:#fef2f2;color:#991b1b}
+.badge-running{background:#e0e7ff;color:#3730a3}
+.fp-group{margin-bottom:14px}
+.fp-group-header{padding:7px 10px;background:#f8f9fb;border-radius:6px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:2px;position:sticky;top:0}
+.fp-card{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;font-size:11px;margin-bottom:1px}
+.fp-card .fp-icon{font-size:14px;flex-shrink:0}
+.fp-card .fp-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fp-card .fp-status{font-size:10px;padding:2px 6px;border-radius:4px;flex-shrink:0}
+.fp-card .fp-time{font-size:10px;color:#999;flex-shrink:0;width:45px;text-align:right}
+.fp-card.ok .fp-status{background:#dcfce7;color:#166534}
+.fp-card.err .fp-status{background:#fef2f2;color:#991b1b}
+.fp-card.running .fp-status{background:#e0e7ff;color:#3730a3}
+.fp-errors{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px;margin-bottom:12px}
+.fp-errors h4{color:#991b1b;font-size:12px;margin-bottom:6px}
+.err-row{display:flex;align-items:center;gap:8px;padding:5px 6px;font-size:11px;border-bottom:1px solid #fee2e2}
+.err-row:last-child{border-bottom:none}
+.err-row .err-file{font-weight:600}
+.err-row .err-msg{color:#b91c1c}
+.err-row .err-action{color:#4f46e5;cursor:pointer;margin-left:auto;flex-shrink:0}
+
+.actions{padding:14px 0 0;display:flex;gap:12px;justify-content:space-between;flex-shrink:0}
+
+/* ── STEP 2: MATCH CONFIRMATION ── */
+.match-workspace{display:flex;flex:1;overflow:hidden;gap:0}
+.match-left{width:320px;background:#fff;border-right:1px solid #eee;display:flex;flex-direction:column;flex-shrink:0}
+.view-toggle{display:flex;padding:12px;gap:4px;border-bottom:1px solid #eee}
+.view-btn{flex:1;text-align:center;padding:6px 8px;border-radius:6px;font-size:11px;cursor:pointer;background:#f5f5f5;color:#888;border:none;transition:.2s}
+.view-btn.active{background:#4f46e5;color:#fff}
+.timeline-tree{flex:1;overflow-y:auto;padding:8px 12px}
+.tl-node{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px;margin-bottom:2px;transition:.2s}
+.tl-node:hover{background:#f0f2ff}
+.tl-node.selected{background:#e0e7ff;font-weight:600}
+.tl-node .tl-icon{font-size:14px;margin-right:4px}
+.tl-node-level1{font-weight:600}
+.tl-node-level2{margin-left:12px;font-size:11px}
+.tl-node-level3{margin-left:24px;font-size:11px;color:#555}
+.badge-matched{background:#dcfce7;color:#166534;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px}
+.badge-partial{background:#fff7ed;color:#9a3412;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px}
+
+.match-right{flex:1;overflow-y:auto;padding:16px;background:#fafbfc}
+.expense-detail{border:1px solid #e8e8ea;border-radius:10px;padding:16px;margin-bottom:12px;background:#fff}
+.expense-detail .ed-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ec-cat{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.cat-train{background:#e0f2fe;color:#0369a1}
+.cat-transport{background:#fce7f3;color:#9d174d}
+.cat-hotel{background:#fef3c7;color:#92400e}
+.cat-dining{background:#dcfce7;color:#166534}
+.cat-flight{background:#e0e7ff;color:#3730a3}
+.cat-service{background:#f3e8ff;color:#6b21a8}
+.ed-amount{font-size:18px;font-weight:700;margin-left:auto}
+.ed-meta{display:flex;gap:16px;font-size:12px;color:#888;margin-bottom:8px}
+.ed-match{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:6px;font-size:11px;margin-top:3px}
+.ed-match.matched{background:#f0fdf4;border:1px solid #bbf7d0}
+.ed-match.warn{background:#fff7ed;border:1px solid #fde68a}
+.ed-match .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-green{background:#22c55e}
+.dot-orange{background:#f59e0b}
+.ed-match .mlink{color:#4f46e5;cursor:pointer;text-decoration:underline;margin-left:auto;font-size:11px}
+.confidence{font-size:10px;padding:2px 6px;border-radius:3px;margin-left:4px}
+.conf-high{background:#dcfce7;color:#166534}
+.conf-low{background:#fff7ed;color:#9a3412}
+
+.warn-bar{padding:12px 16px;background:#fff;border-top:1px solid #eee;flex-shrink:0}
+.warn-card{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #fde68a;border-radius:8px;padding:8px 14px;font-size:12px;margin-right:8px}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:12px;width:560px;max-height:80vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal h3{font-size:15px;margin-bottom:14px}
+.modal label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:3px}
+.modal select,.modal input{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;margin-bottom:10px}
+.preview-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;align-items:center;justify-content:center;flex-direction:column}
+.preview-overlay.show{display:flex}
+.preview-overlay img{max-width:90vw;max-height:80vh;border-radius:8px}
+.preview-overlay .preview-name{color:#fff;margin-top:12px;font-size:13px}
+.preview-overlay .preview-close{position:fixed;top:16px;right:24px;color:#fff;font-size:28px;cursor:pointer}
+
+.done-box{padding:60px 24px;text-align:center;background:#fff;border-radius:12px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.done-box .icon{font-size:48px;margin-bottom:12px}
+.done-box .title{font-size:18px;font-weight:600;margin-bottom:6px}
+.done-box .desc{color:#888;font-size:13px}
+
+/* ── Drag & Drop for Receipts ── */
+.receipt-row{cursor:grab;transition:background .2s,border .2s;border:2px solid transparent;border-radius:6px;padding:5px 8px;margin:2px 0;display:flex;align-items:center;gap:6px;font-size:11px}
+.receipt-row:hover{background:#f0f2ff}
+.receipt-row.dragging{opacity:0.4;border:2px dashed #4f46e5}
+.receipt-row.matched-receipt{background:#f0fdf4;border-color:#bbf7d0}
+.receipt-row.missing-receipt{background:#fff7ed;border-color:#fde68a}
+.expense-detail.drag-over{border-color:#4f46e5!important;background:#fafaff!important;box-shadow:0 0 0 3px rgba(79,70,229,0.15)}
+.drop-zone-hint{display:none;text-align:center;padding:10px;color:#4f46e5;font-size:12px;border:2px dashed #4f46e5;border-radius:6px;margin:8px 0;background:#f0f2ff}
+.expense-detail.drag-over .drop-zone-hint{display:block}
+
+/* ── Inline Edit ── */
+.inline-edit{display:inline-block;cursor:pointer;padding:1px 4px;border-radius:3px;transition:.15s;border:1px solid transparent}
+.inline-edit:hover{background:#f0f2ff;border-color:#c7c9d4}
+.inline-edit.editing{border:1px solid #4f46e5;background:#fafaff;outline:none;min-width:40px}
+.inline-select{border:1px solid #d1d5db;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer}
+.inline-input{border:1px solid #4f46e5;border-radius:4px;padding:2px 6px;font-size:11px;width:100px;outline:none}
+.modified-badge{display:inline-block;background:#fef3c7;color:#92400e;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px}
+.invalid-tag{display:inline-block;background:#fee2e2;color:#991b1b;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px;text-decoration:line-through}
+.confirmed-badge{display:inline-block;background:#dcfce7;color:#166534;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px}
+.confirmed-tag{color:#16a34a;font-size:10px;font-weight:600}
+
+/* ── Confirm Button ── */
+.confirm-btn{font-size:10px;padding:3px 10px;border-radius:4px;cursor:pointer;border:1px solid #16a34a;background:#f0fdf4;color:#16a34a;transition:.2s;font-weight:600}
+.confirm-btn:hover{background:#dcfce7;border-color:#15803d}
+.expense-detail.confirmed{border-left:3px solid #16a34a}
+
+/* ── Card Actions ── */
+.card-actions-row{display:flex;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #f0f0f0;justify-content:flex-end;align-items:center}
+.card-action-btn{font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer;border:1px solid #d1d5db;background:#fff;color:#666;transition:.2s}
+.card-action-btn:hover{background:#f0f2ff;border-color:#4f46e5;color:#4f46e5}
+.card-action-btn.danger:hover{background:#fef2f2;border-color:#ef4444;color:#ef4444}
+.expense-detail.invalidated{opacity:0.55;background:#f9f9f9}
+
+/* ── Unmatched Attachments Panel ── */
+.unmatch-panel{border-top:1px solid #eee;padding:10px 12px;background:#fff;flex-shrink:0}
+.unmatch-panel h4{font-size:12px;margin-bottom:6px;color:#555}
+.unmatch-item{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:4px;font-size:10px;cursor:grab;border:2px solid transparent;transition:.2s;margin-bottom:2px;background:#fff7ed}
+.unmatch-item:hover{background:#fef3c7;border-color:#fde68a}
+.unmatch-item.dragging{opacity:0.4;border:2px dashed #4f46e5}
+.unmatch-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unmatch-item .type-tag{font-size:9px;padding:1px 5px;border-radius:3px}
+.type-invoice{background:#e0f2fe;color:#0369a1}
+.type-receipt{background:#f0fdf4;color:#166534}
+.type-other{background:#f3e8ff;color:#6b21a8}
+.new-expense-btn{display:block;width:100%;margin-top:6px;padding:7px;border-radius:6px;border:2px dashed #4f46e5;background:#fafaff;color:#4f46e5;font-size:11px;cursor:pointer;transition:.2s;text-align:center}
+.new-expense-btn:hover{background:#f0f2ff}
+
+/* ── New Expense Form ── */
+.new-expense-form{background:#f0f2ff;border:1px solid #c7c9d4;border-radius:8px;padding:10px;margin-top:8px;display:none}
+.new-expense-form.show{display:block}
+.new-expense-form input,.new-expense-form select{width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:4px;font-size:11px;margin-bottom:6px}
+.new-expense-form .form-actions{display:flex;gap:6px;justify-content:flex-end}
+
+/* ── Warning Bar Actions ── */
+.warn-card{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #fde68a;border-radius:8px;padding:8px 14px;font-size:12px;margin-right:8px}
+.warn-card .warn-actions{display:inline-flex;gap:4px;margin-left:4px}
+.warn-act-btn{font-size:10px;padding:2px 8px;border-radius:4px;cursor:pointer;border:none;transition:.2s}
+.warn-ignore{background:#f0f2ff;color:#4f46e5}
+.warn-ignore:hover{background:#e0e7ff}
+.warn-goto{background:#fef3c7;color:#92400e}
+.warn-goto:hover{background:#fde68a}
+.warn-card.dismissed{opacity:0.4;text-decoration:line-through}
+
+/* ── Top stats in match ── */
+.match-stats{display:flex;gap:12px;padding:0 16px 10px;font-size:11px;color:#888;flex-wrap:wrap}
+.match-stats .stat-badge{background:#fff;padding:4px 10px;border-radius:12px;border:1px solid #eee}
+.match-stats .stat-badge.warn{background:#fff7ed;border-color:#fde68a;color:#9a3412}
+
+/* ── Merge Modal ── */
+.merge-list{margin-top:8px;max-height:200px;overflow-y:auto}
+.merge-option{padding:8px 10px;border-radius:6px;border:1px solid #eee;margin-bottom:4px;cursor:pointer;font-size:12px;transition:.2s}
+.merge-option:hover{background:#f0f2ff;border-color:#4f46e5}
+.merge-option.selected{background:#e0e7ff;border-color:#4f46e5}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="steps">
+    <div class="step done" onclick="goStep(0)"><div class="num">&#10003;</div>上传附件</div>
+    <div class="step" onclick="goStep(1)"><div class="num">2</div>AI 分析</div>
+    <div class="step" onclick="goStep(2)"><div class="num">3</div>确认匹配</div>
+    <div class="step" onclick="goStep(3)"><div class="num">4</div>回填完成</div>
+  </div>
+  <button class="btn-supplement" onclick="openSupplement()" title="随时补充文件">＋ 补充文件</button>
+</div>
+
+<!-- ═══════ STEP 0: UPLOAD ENTRY ═══════ -->
+<div class="panel active" id="panel-0">
+  <div class="workspace">
+    <div class="upload-main">
+      <div class="upload-zone" id="dropZone">
+        <div class="icon">📂</div>
+        <div class="title">拖拽文件到此处，或点击选择</div>
+        <div class="hint">支持 PDF / 图片 / Excel / 压缩包(.zip) — 按格式自动整理</div>
+      </div>
+      <div class="file-groups" id="fileGroups"></div>
+    </div>
+    <div class="side-panel">
+      <h4>📊 上传统计</h4>
+      <div class="stat-row"><span>文件总数</span><span class="val" id="statTotal">0</span></div>
+      <div class="stat-row"><span>📎 上传文件</span><span class="val" id="statUpload">0</span></div>
+      <div class="stat-row"><span>📦 压缩包(解包)</span><span class="val" id="statZip">0</span></div>
+      <hr style="border:none;border-top:1px solid #eee;">
+      <div class="stat-row"><span>总大小</span><span class="val" id="statSize">0 KB</span></div>
+      <div class="stat-row"><span>⚠ 校验提醒</span><span class="val warn" id="statWarn">0</span></div>
+      <div style="margin-top:auto;font-size:10px;color:#999;line-height:1.6;">
+        按文件格式自动分组<br>
+        点击缩略图可预览大图<br>
+        全流程随时可补充文件
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="resetFiles()">清空全部</button>
+    <button class="btn btn-primary" id="startBtn" disabled onclick="startAnalysis()">开始 AI 分析 →</button>
+  </div>
+</div>
+
+<!-- ═══════ STEP 1: AI PROCESSING ═══════ -->
+<div class="panel" id="panel-1">
+  <div class="progress-panel">
+    <div class="progress-summary">
+      <div class="ps-item"><div class="val" id="psTotal">0</div><div class="lbl">附件总数</div></div>
+      <div class="ps-item ok"><div class="val" id="psDone">0</div><div class="lbl">处理完成</div></div>
+      <div class="ps-item warn"><div class="val" id="psRunning">0</div><div class="lbl">处理中</div></div>
+      <div class="ps-item err"><div class="val" id="psError">0</div><div class="lbl">需关注</div></div>
+    </div>
+    <div class="phase-bar">
+      <div class="phase-dot active" id="phase0">⬇ 下载/解包</div>
+      <div class="phase-dot" id="phase1">🔍 单票提取</div>
+      <div class="phase-dot" id="phase2">🏷️ 分类识别</div>
+      <div class="phase-dot" id="phase3">🔗 智能匹配</div>
+      <div class="phase-dot" id="phase4">⚠️ 常识校验</div>
+    </div>
+    <div class="file-progress-area" id="progressArea"></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="goStep(0)">← 返回上传</button>
+    <button class="btn btn-primary" id="toMatchBtn" disabled onclick="goStep(2)">查看匹配结果 →</button>
+  </div>
+</div>
+
+<!-- ═══════ STEP 2: MATCH CONFIRMATION ═══════ -->
+<div class="panel" id="panel-2">
+  <div class="match-stats" id="matchStats"></div>
+  <div class="match-workspace">
+    <div class="match-left">
+      <div class="view-toggle">
+        <button class="view-btn active" id="vbtn-timeline" onclick="switchView('timeline')">⏱ 时间轴</button>
+        <button class="view-btn" id="vbtn-category" onclick="switchView('category')">📂 类别</button>
+      </div>
+      <div class="timeline-tree" id="timelineTree"></div>
+      <div class="unmatch-panel">
+        <h4>📎 未匹配附件 <span style="font-size:10px;color:#999;">（可拖拽关联）</span></h4>
+        <div id="unmatchList"></div>
+        <div class="new-expense-form" id="newExpenseForm">
+          <select id="newExpCat"><option value="">选择费用类别</option><option>火车票</option><option>市内交通费</option><option>酒店</option><option>餐饮</option><option>机票</option><option>车船票</option><option>机票服务费</option><option>其他</option></select>
+          <input type="number" id="newExpAmount" placeholder="金额 ¥">
+          <input type="date" id="newExpDate" placeholder="日期">
+          <input type="text" id="newExpDesc" placeholder="描述（如：G19二等座·去程）">
+          <input type="text" id="newExpLocation" placeholder="地点（如：北京→苏州）">
+          <input type="text" id="newExpPerson" placeholder="人员（如：宋秀平）">
+          <div class="form-actions">
+            <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px;" onclick="cancelNewExpense()">取消</button>
+            <button class="btn btn-primary" style="font-size:11px;padding:4px 10px;" onclick="createNewExpense()">创建</button>
+          </div>
+        </div>
+        <button class="new-expense-btn" id="newExpBtn" onclick="showNewExpenseForm()">＋ 新建费用项</button>
+      </div>
+    </div>
+    <div class="match-right" id="matchDetail"></div>
+  </div>
+  <div class="warn-bar" id="warnBar"></div>
+  <div class="actions" style="padding:12px 16px 0;background:#fff;">
+    <button class="btn btn-ghost" onclick="goStep(1)">← 返回分析</button>
+    <button class="btn btn-primary" onclick="submitConfirm()" id="submitConfirmBtn">确认无误，回填到上游系统</button>
+  </div>
+</div>
+
+<!-- ═══════ STEP 3: DONE ═══════ -->
+<div class="panel" id="panel-3">
+  <div class="done-box">
+    <div class="icon">✅</div>
+    <div class="title">回填完成</div>
+    <div class="desc">已向上游系统写入 6 条费用项及关联发票信息。报账单号: YGBX20260300282</div>
+    <div class="actions" style="justify-content:center;margin-top:24px;">
+      <button class="btn btn-secondary" onclick="goStep(2)">返回查看</button>
+      <button class="btn btn-primary" onclick="goStep(0)">处理下一单</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">调整匹配</h3>
+    <label>费用类别</label><select id="modalCat"><option>火车票</option><option>市内交通费</option><option>酒店</option><option>餐饮</option><option>机票</option><option>机票服务费</option><option>车船票</option></select>
+    <label>关联发票</label><select id="modalInv"><option>铁路电子客票 #26119110010001769764 ¥627</option><option>滴滴电子发票 ¥80.80</option></select>
+    <label>关联水单</label><select id="modalRec"><option>（无）</option><option>滴滴出行行程报销单.pdf</option></select>
+    <div class="actions" style="margin-top:14px;padding:0;"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="closeModal()">保存</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="supplementModal">
+  <div class="modal">
+    <h3>补充文件</h3>
+    <div class="upload-zone" id="suppDropZone" style="margin-bottom:12px;">
+      <div class="icon">📂</div>
+      <div class="title">拖拽或点击选择追加的文件</div>
+      <div class="hint">补充的文件将增量处理，不影响已完成的匹配</div>
+    </div>
+    <div style="margin-bottom:10px;color:#888;font-size:11px;">补充的文件将增量处理，不影响已完成的匹配</div>
+    <div class="actions" style="padding:0;"><button class="btn btn-ghost" onclick="closeSupplement()">取消</button><button class="btn btn-primary" onclick="closeSupplement();alert('文件已补充（Demo 模拟）')">确认补充</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="mergeModal">
+  <div class="modal">
+    <h3>合并费用项</h3>
+    <p style="font-size:12px;color:#888;margin-bottom:8px;">选择要合并到当前费用项的另一项，合并后另一项将被移除，附件归入当前项。</p>
+    <div class="merge-list" id="mergeList"></div>
+    <div class="actions" style="margin-top:12px;padding:0;">
+      <button class="btn btn-ghost" onclick="closeMergeModal()">取消</button>
+      <button class="btn btn-primary" id="confirmMergeBtn" disabled onclick="confirmMerge()">确认合并</button>
+    </div>
+  </div>
+</div>
+<div class="preview-overlay" id="previewOverlay" onclick="closePreview()">
+  <span class="preview-close">×</span><img id="previewImg" src=""><div class="preview-name" id="previewName"></div>
+</div>
+
+<input type="file" id="fileInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.zip,.rar,.7z">
+<input type="file" id="suppFileInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.zip,.rar,.7z">
+
+<script>
+"use strict";
+
+var allFiles = [];
+var fileIdCounter = 0;
+var currentView = 'timeline';
+var dragReceiptData = null; // 拖拽中的水单数据
+
+var FORMAT_GROUPS = [
+  { key: '图片', icon: '🖼️', ext: /\.(jpg|jpeg|png|webp|gif|bmp)$/i },
+  { key: 'PDF', icon: '📑', ext: /\.pdf$/i },
+  { key: '表格', icon: '📊', ext: /\.(xlsx|xls|csv)$/i },
+  { key: '压缩包', icon: '📦', ext: /\.(zip|rar|7z)$/i },
+  { key: '其他', icon: '📎', ext: /./ }
+];
+var FORMATS = {};
+FORMAT_GROUPS.forEach(function(g) { FORMATS[g.key] = g; });
+
+function getFormatGroup(name) {
+  for (var i = 0; i < FORMAT_GROUPS.length; i++) {
+    if (FORMAT_GROUPS[i].key === '其他') continue;
+    if (FORMAT_GROUPS[i].ext.test(name)) return FORMAT_GROUPS[i].key;
+  }
+  return '其他';
+}
+
+function validateFile(name, size) {
+  var warns = [];
+  var ext = name.split('.').pop().toLowerCase();
+  var supported = ['pdf','jpg','jpeg','png','webp','xlsx','xls','zip','rar','7z'];
+  if (supported.indexOf(ext) === -1) warns.push('不支持格式');
+  if (size > 10*1024*1024) warns.push('>10MB');
+  if (size === 0) warns.push('空文件');
+  return warns;
+}
+
+function addFiles(fileList, source, zipParent) {
+  for (var i = 0; i < fileList.length; i++) {
+    var f = fileList[i];
+    var name = f.name || f;
+    var size = f.size || 0;
+    var isImage = f.type && f.type.indexOf('image/') === 0;
+    allFiles.push({
+      id: ++fileIdCounter, name: name, size: size,
+      source: source || 'upload', zipParent: zipParent || null,
+      formatGroup: getFormatGroup(name), bizGroup: null,
+      previewUrl: isImage ? URL.createObjectURL(f) : null,
+      warnings: validateFile(name, size)
+    });
+  }
+  renderFiles();
+}
+
+(function() {
+  var dz = document.getElementById('dropZone');
+  var fi = document.getElementById('fileInput');
+  dz.addEventListener('click', function() { fi.click(); });
+  dz.addEventListener('dragover', function(e) { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', function() { dz.classList.remove('dragover'); });
+  dz.addEventListener('drop', function(e) {
+    e.preventDefault(); dz.classList.remove('dragover');
+    addFiles(e.dataTransfer.files, 'upload');
+  });
+  fi.addEventListener('change', function() { addFiles(this.files, 'upload'); this.value = ''; });
+})();
+
+function removeFile(id) { allFiles = allFiles.filter(function(f) { return f.id !== id; }); renderFiles(); }
+function resetFiles() { allFiles = []; renderFiles(); }
+
+function formatSize(bytes) {
+  if (!bytes || bytes === 0) return '未知';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+function openPreview(url, name) {
+  document.getElementById('previewImg').src = url;
+  document.getElementById('previewName').textContent = name;
+  document.getElementById('previewOverlay').classList.add('show');
+}
+function closePreview() { document.getElementById('previewOverlay').classList.remove('show'); }
+
+function openModal(id) {
+  document.getElementById('modalTitle').textContent = '调整费用项 #' + id + ' 匹配';
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+function openSupplement() { document.getElementById('supplementModal').classList.add('show'); }
+function closeSupplement() { document.getElementById('supplementModal').classList.remove('show'); }
+
+function renderFiles() {
+  var groups = {};
+  allFiles.forEach(function(f) {
+    var g = f.formatGroup;
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(f);
+  });
+  var groupKeys = ['图片', 'PDF', '表格', '压缩包', '其他'].filter(function(k) { return groups[k] && groups[k].length > 0; });
+
+  var el = document.getElementById('fileGroups');
+  el.textContent = '';
+  if (allFiles.length === 0) {
+    var div = document.createElement('div');
+    div.style.cssText = 'text-align:center;padding:60px;color:#ccc;font-size:14px;';
+    div.textContent = '📭 尚未添加文件 — 请拖拽或点击上传';
+    el.appendChild(div);
+  } else {
+    groupKeys.forEach(function(key) {
+      var files = groups[key];
+      var icon = FORMATS[key] ? FORMATS[key].icon : '📎';
+      var gh = document.createElement('div');
+      gh.className = 'group-header';
+      gh.innerHTML = '<span style="font-size:10px;">▼</span> ' + icon + ' ' + key + '<span class="count">' + files.length + ' 个</span>';
+      gh.onclick = function() { this.nextElementSibling.classList.toggle('collapsed'); };
+      el.appendChild(gh);
+      var gb = document.createElement('div');
+      gb.className = 'group-body';
+      files.forEach(function(f) {
+        var srcClass = f.source === 'json' ? 'source-url' : f.source === 'zip' ? 'source-zip' : 'source-upload';
+        var srcLabel = f.source === 'json' ? 'JSON' : f.source === 'zip' ? '解包' : '上传';
+        var row = document.createElement('div');
+        row.className = 'file-row';
+        var previewHtml = f.previewUrl
+          ? '<span class="f-preview"><img src="' + f.previewUrl + '"></span>'
+          : '<span class="f-icon">' + icon + '</span>';
+        var warnHtml = f.warnings.length > 0 ? ' <span class="f-warn" title="' + f.warnings.join('; ') + '">⚠ ' + f.warnings[0] + '</span>' : '';
+        row.innerHTML = previewHtml + '<span class="f-name" title="' + f.name + '">' + f.name + '</span>' + warnHtml + '<span class="f-size">' + formatSize(f.size) + '</span>' + '<span class="f-source ' + srcClass + '">' + srcLabel + '</span>' + '<span class="f-remove">×</span>';
+        if (f.previewUrl) row.querySelector('.f-preview').onclick = function(e) { e.stopPropagation(); openPreview(f.previewUrl, f.name); };
+        row.querySelector('.f-remove').onclick = function(e) { e.stopPropagation(); removeFile(f.id); };
+        gb.appendChild(row);
+      });
+      el.appendChild(gb);
+    });
+  }
+  document.getElementById('statTotal').textContent = allFiles.length;
+  document.getElementById('statUpload').textContent = allFiles.filter(function(f){return f.source==='upload'}).length;
+  document.getElementById('statZip').textContent = allFiles.filter(function(f){return f.source==='zip'}).length;
+  document.getElementById('statSize').textContent = formatSize(allFiles.reduce(function(s,f){return s + f.size;}, 0));
+  document.getElementById('statWarn').textContent = allFiles.filter(function(f){return f.warnings.length > 0}).length;
+  document.getElementById('startBtn').disabled = allFiles.length === 0;
+}
+
+// ══════════ STEP 1: AI PROGRESS ══════════
+function startAnalysis() {
+  goStep(1);
+  var files = allFiles.map(function(f) { return { id: f.id, name: f.name, formatGroup: f.formatGroup, bizGroup: null, status: 'queued', time: 0 }; });
+  window._pf = files;
+  renderProgress(files);
+  simulateProcessing(files);
+}
+
+var BIZ_GROUPS = ['水单/行程单','火车票','机票','机票服务费','酒店','餐饮','市内交通','车船票','其他'];
+var BIZ_ICONS = {'火车票':'🚆','机票':'✈️','机票服务费':'🛠️','酒店':'🏨','餐饮':'🍽️','市内交通':'🚗','车船票':'🚌','水单/行程单':'📄','其他':'📎'};
+
+function guessBiz(name) {
+  if (/铁路|火车|train|车票|G\d+|电子客票|^\d{20,}/i.test(name)) return '火车票';
+  if (/服务费|改签|选座|行李/i.test(name)) return '机票服务费';
+  if (/机票|航空|flight|airline|飞机|行程单/i.test(name)) return '机票';
+  if (/酒店|hotel|住宿|宾馆/i.test(name)) return '酒店';
+  if (/滴滴|出租|taxi|网约车|市内交通/i.test(name)) return '市内交通';
+  if (/餐饮|美食|餐厅|吃饭|dzfp/i.test(name)) return '餐饮';
+  if (/水单|行程|报销单|receipt/i.test(name)) return '水单/行程单';
+  if (/船票|巴士|大巴/i.test(name)) return '车船票';
+  return '其他';
+}
+
+function simulateProcessing(files) {
+  var phases = ['download','ocr','classify'];
+  var pi = 0, total = files.length;
+  var errors = [];
+  function updateBar(idx) { for (var i=0;i<5;i++){var e=document.getElementById('phase'+i);e.classList.remove('active','done');if(i<idx)e.classList.add('done');if(i===idx)e.classList.add('active');} }
+  updateBar(0);
+  function processPhase() {
+    if (pi >= phases.length) {
+      updateBar(3);
+      files.forEach(function(f) { if (f.status!=='error') { f.bizGroup = guessBiz(f.name); f.status = 'matched'; } });
+      setTimeout(function() { updateBar(4); setTimeout(function(){finishProcessing(files);},1200); },1000);
+      return;
+    }
+    var bs = Math.max(1, Math.ceil(total/4));
+    function pb(s) {
+      if (s >= total) { pi++; updateBar(pi); setTimeout(processPhase,400); return; }
+      var e = Math.min(s+bs, total);
+      for (var i=s;i<e;i++) { var f=files[i]; if(f.status==='error')continue; var we=errors.some(function(x){return x.name===f.name&&x.phase===phases[pi]}); if(we){f.status='error';f.errorMsg=errors.find(function(x){return x.name===f.name}).msg;} else {f.status=pi===phases.length-1?'classified':phases[pi];} f.time=Math.floor(Math.random()*1200)+200; }
+      updateCounts(files); renderProgress(files);
+      setTimeout(function(){pb(e);},600+Math.random()*400);
+    }
+    pb(0);
+  }
+  processPhase();
+}
+function updateCounts(files) {
+  var d = files.filter(function(f){return f.status==='classified'||f.status==='done'||f.status==='matched'}).length;
+  var e = files.filter(function(f){return f.status==='error'}).length;
+  document.getElementById('psDone').textContent = d;
+  document.getElementById('psRunning').textContent = files.length - d - e;
+  document.getElementById('psError').textContent = e;
+  document.getElementById('psTotal').textContent = files.length;
+}
+function finishProcessing(files) {
+  files.forEach(function(f) { if (f.status!=='error') { f.status='done'; f.time=Math.floor(Math.random()*800)+300; } if(!f.bizGroup) f.bizGroup=guessBiz(f.name); });
+  updateCounts(files);
+  for (var i=0;i<5;i++) document.getElementById('phase'+i).classList.add('done');
+  renderProgress(files);
+  document.getElementById('toMatchBtn').disabled = false;
+}
+function renderProgress(files) {
+  var showBiz = files.some(function(f){return f.bizGroup && (f.status==='done'||f.status==='matched')});
+  var groups = {};
+  files.forEach(function(f) { var g = showBiz ? (f.bizGroup||'其他') : f.formatGroup; if(!groups[g]) groups[g]=[]; groups[g].push(f); });
+  var area = document.getElementById('progressArea'); area.textContent = '';
+  var errs = files.filter(function(f){return f.status==='error'});
+  if (errs.length > 0) {
+    var ed = document.createElement('div'); ed.className = 'fp-errors';
+    var h4 = document.createElement('h4'); h4.textContent = '⚠️ 处理异常 (' + errs.length + ')'; ed.appendChild(h4);
+    errs.forEach(function(f) { var r = document.createElement('div'); r.className = 'err-row'; r.innerHTML = '<span class="err-file">' + f.name + '</span><span class="err-msg">' + (f.errorMsg||'未知') + '</span><span class="err-action">重试</span>'; ed.appendChild(r); });
+    area.appendChild(ed);
+  }
+  var info = document.createElement('div'); info.style.cssText = 'font-size:11px;color:#888;margin-bottom:10px;';
+  info.textContent = showBiz ? 'AI 已按业务类型重新分类' : '正在按格式处理，分类识别完成后将按业务类型重组';
+  area.appendChild(info);
+  var allKeys = Object.keys(groups);
+  allKeys.sort(function(a,b){if(a==='其他')return 1;if(b==='其他')return -1;return 0;});
+  allKeys.forEach(function(key) {
+    var gfs = groups[key];
+    var icon = showBiz ? (BIZ_ICONS[key]||'📎') : (FORMATS[key]?FORMATS[key].icon:'📎');
+    var dc = gfs.filter(function(f){return f.status==='done'||f.status==='classified'||f.status==='matched'}).length;
+    var ec = gfs.filter(function(f){return f.status==='error'}).length;
+    var run = gfs.length - dc - ec;
+    var badgeCls = ec>0?'badge-err':run>0?'badge-running':'badge-ok';
+    var badgeTxt = ec>0?ec+' 异常':run>0?run+' 处理中':'全部完成';
+    var fpg = document.createElement('div'); fpg.className = 'fp-group';
+    var hdr = document.createElement('div'); hdr.className = 'fp-group-header';
+    hdr.innerHTML = icon + ' ' + key + ' <span style="margin-left:auto;font-size:10px;color:#888;">' + dc + '/' + gfs.length + '</span><span style="margin-left:6px;padding:1px 6px;border-radius:3px;font-size:10px;" class="' + badgeCls + '">' + badgeTxt + '</span>';
+    fpg.appendChild(hdr);
+    gfs.forEach(function(f) {
+      var cls = f.status==='done'||f.status==='classified'||f.status==='matched'?'ok':f.status==='error'?'err':'running';
+      var txt = f.status==='done'||f.status==='classified'||f.status==='matched'?'✓ 完成':f.status==='error'?'✗ 失败':'⏳ 处理中...';
+      var card = document.createElement('div'); card.className = 'fp-card ' + cls;
+      card.innerHTML = '<span class="fp-icon">' + icon + '</span><span class="fp-name">' + f.name + '</span><span class="fp-status">' + txt + '</span><span class="fp-time">' + (f.time?f.time+'ms':'—') + '</span>';
+      fpg.appendChild(card);
+    });
+    area.appendChild(fpg);
+  });
+}
+
+// ══════════ STEP 2: MATCH CONFIRMATION ══════════
+var expenseItems = [
+  { id:1, cat:'火车票', catClass:'cat-train', person:'宋秀平', location:'北京南 → 苏州北', date:'2026-03-03', amount:627, confidence:'high',
+    desc:'G19 二等座 · 去程', warn:null, modified:false, invalidated:false, matches:[
+      { type:'invoice', name:'铁路电子客票 #26119110010001769764', amount:627, status:'matched', confidence:'high' },
+    ]},
+  { id:2, cat:'火车票', catClass:'cat-train', person:'赵春燕', location:'北京南 → 苏州北', date:'2026-03-03', amount:627, confidence:'high',
+    desc:'G19 二等座 · 去程', warn:null, modified:false, invalidated:false, matches:[
+      { type:'invoice', name:'铁路电子客票 #26119110010001788652', amount:627, status:'matched', confidence:'high' },
+    ]},
+  { id:3, cat:'火车票', catClass:'cat-train', person:'宋秀平', location:'苏州北 → 北京南', date:'2026-03-05', amount:627, confidence:'high',
+    desc:'G18 二等座 · 返程', warn:null, modified:false, invalidated:false, matches:[
+      { type:'invoice', name:'铁路电子客票 #26329166854000316036', amount:627, status:'matched', confidence:'high' },
+    ]},
+  { id:4, cat:'火车票', catClass:'cat-train', person:'赵春燕', location:'苏州北 → 北京南', date:'2026-03-05', amount:627, confidence:'high',
+    desc:'G18 二等座 · 返程', warn:null, modified:false, invalidated:false, matches:[
+      { type:'invoice', name:'铁路电子客票 #26329166854000319125', amount:627, status:'matched', confidence:'high' },
+    ]},
+  { id:5, cat:'市内交通费', catClass:'cat-transport', person:'宋秀平 & 赵春燕', location:'苏州市内', date:'2026-03-06', amount:164.4, confidence:'low',
+    desc:'滴滴 ×2 (¥80.8 + ¥83.6)', warn:'⚠ 缺少滴滴行程报销单水单', modified:false, invalidated:false, matches:[
+      { type:'invoice', name:'滴滴电子发票 #26117000000377899131', amount:80.8, status:'matched', confidence:'high' },
+      { type:'invoice', name:'滴滴电子发票 #26127000000137018444', amount:83.6, status:'matched', confidence:'high' },
+      { type:'receipt', name:'滴滴出行行程报销单.pdf', amount:0, status:'missing', confidence:'low' },
+    ]},
+  { id:6, cat:'餐饮', catClass:'cat-dining', person:'共用', location:'苏州', date:'2026-03-09', amount:136, confidence:'high',
+    desc:'苏州乡兆嘉巷餐饮', warn:null, modified:false, invalidated:false, matches:[
+      { type:'invoice', name:'数电发票 #26322000001807300036', amount:136, status:'matched', confidence:'high' },
+    ]},
+];
+var nextExpenseId = 7;
+
+// 未匹配附件
+var unmatchedAttachments = [
+  { id:'ua1', name:'酒店住宿水单.pdf', type:'receipt', hint:'酒店' },
+  { id:'ua2', name:'苏州酒店发票.jpg', type:'invoice', hint:'酒店' },
+  { id:'ua3', name:'餐饮水单_苏州乡兆嘉巷.jpg', type:'receipt', hint:'餐饮' },
+  { id:'ua4', name:'市内交通费汇总.xlsx', type:'other', hint:'市内交通' },
+];
+
+// 告警数据
+var warningItems = [
+  { id:'w1', type:'miss', text:'缺少酒店发票 — 出差3天未检测到住宿类发票', targetExpenseId:null, categoryHint:'酒店', dismissed:false },
+  { id:'w2', type:'miss', text:'市内交通费(¥164.4)缺少水单 — 有滴滴发票但无对应行程报销单', targetExpenseId:5, dismissed:false },
+];
+
+var mergeSourceId = null;  // 合并操作来源ID
+var mergeTargetId = null;  // 合并操作目标ID
+
+
+function buildTimeline() {
+  var timeline = {};
+  expenseItems.forEach(function(e) {
+    var key = e.location + ' · ' + e.date;
+    if (!timeline[key]) timeline[key] = [];
+    timeline[key].push(e);
+  });
+  return timeline;
+}
+
+function buildCategory() {
+  var cats = {};
+  expenseItems.forEach(function(e) {
+    if (!cats[e.cat]) cats[e.cat] = [];
+    cats[e.cat].push(e);
+  });
+  return cats;
+}
+
+function switchView(view) {
+  currentView = view;
+  document.getElementById('vbtn-timeline').classList.toggle('active', view==='timeline');
+  document.getElementById('vbtn-category').classList.toggle('active', view==='category');
+  renderTimelineTree();
+}
+
+// ── 获取 catClass ──
+function getCatClass(cat) {
+  var m = {
+    '火车票':'cat-train','市内交通费':'cat-transport','酒店':'cat-hotel',
+    '餐饮':'cat-dining','机票':'cat-flight','机票服务费':'cat-service',
+    '车船票':'cat-train','其他':'cat-dining'
+  };
+  return m[cat] || 'cat-dining';
+}
+
+function renderTimelineTree() {
+  var el = document.getElementById('timelineTree');
+  el.textContent = '';
+
+  // "全部" node
+  var allNode = document.createElement('div');
+  allNode.className = 'tl-node tl-node-level1';
+  allNode.style.cssText = 'color:#4f46e5;';
+  var activeItems = expenseItems.filter(function(e){ return !e.invalidated; });
+  allNode.innerHTML = '📋 <strong>全部费用项</strong> <span style="font-size:10px;color:#888;">(' + activeItems.length + '项)</span>';
+  allNode.onclick = function() { showAllExpenses(); };
+  el.appendChild(allNode);
+
+  // "⚠ 待确认" — 低置信 + 有警告 且未确认
+  var lowConf = expenseItems.filter(function(e){ return !e.invalidated && e.confidence !== 'confirmed' && (e.confidence==='low' || e.warn); });
+  if (lowConf.length > 0) {
+    var warnNode = document.createElement('div');
+    warnNode.className = 'tl-node tl-node-level1';
+    warnNode.style.cssText = 'color:#f59e0b;';
+    warnNode.innerHTML = '⚠ <strong>待确认</strong> <span style="font-size:10px;color:#888;">(' + lowConf.length + '项)</span>';
+    warnNode.onclick = function() { showFilteredExpenses(lowConf, '⚠ 待确认项'); };
+    el.appendChild(warnNode);
+  }
+
+  if (currentView === 'timeline') {
+    var tl = buildTimeline();
+    var keys = Object.keys(tl);
+    keys.forEach(function(k) {
+      var items = tl[k];
+      var valid = items.filter(function(e){return !e.invalidated;});
+      if(valid.length===0) return;
+      var node = document.createElement('div');
+      node.className = 'tl-node tl-node-level1';
+      node.innerHTML = '📍 ' + k + ' <span style="font-size:10px;color:#888;">(' + valid.length + '项)</span>';
+      node.onclick = function() { filterByTimeline(k, valid); };
+      el.appendChild(node);
+      valid.forEach(function(e) {
+        var sub = document.createElement('div');
+        sub.className = 'tl-node tl-node-level2';
+        var badge = '';
+        if (e.invalidated) badge = '<span class="invalid-tag">已无效</span>';
+        else if (e.confidence === 'confirmed') badge = '<span class="confirmed-badge">✓ 已确认</span>';
+        else if (e.confidence==='low') badge = '<span class="badge-partial">⚠ 待确认</span>' + (e.modified?'<span class="modified-badge">修改</span>':'');
+        else if (e.modified) badge = '<span class="modified-badge">已修改</span>';
+        else badge = '<span class="badge-matched">✓</span>';
+        var icon = BIZ_ICONS[e.cat] || '📎';
+        sub.innerHTML = icon + ' ' + e.cat + ' · ' + e.person + ' · ¥' + e.amount.toFixed(2) + ' ' + badge;
+        sub.onclick = function(ev) { ev.stopPropagation(); showExpenseDetail(e); };
+        el.appendChild(sub);
+      });
+    });
+  } else {
+    var cats = buildCategory();
+    var catKeys = Object.keys(cats);
+    catKeys.forEach(function(k) {
+      var items = cats[k];
+      var valid = items.filter(function(e){return !e.invalidated;});
+      if(valid.length===0) return;
+      var node = document.createElement('div');
+      node.className = 'tl-node tl-node-level1';
+      var icon = BIZ_ICONS[k] || '📎';
+      node.innerHTML = icon + ' ' + k + ' <span style="font-size:10px;color:#888;">(' + valid.length + '项)</span>';
+      node.onclick = function() { filterByCategory(k, valid); };
+      el.appendChild(node);
+      var locs = {};
+      valid.forEach(function(e) { if(!locs[e.location]) locs[e.location]=[]; locs[e.location].push(e); });
+      Object.keys(locs).forEach(function(loc) {
+        var locNode = document.createElement('div');
+        locNode.className = 'tl-node tl-node-level2';
+        locNode.innerHTML = '📍 ' + loc + ' <span style="font-size:10px;color:#888;">(' + locs[loc].length + ')</span>';
+        el.appendChild(locNode);
+        locs[loc].forEach(function(e) {
+          var sub = document.createElement('div');
+          sub.className = 'tl-node tl-node-level3';
+          var badge = '';
+          if(e.invalidated) badge='<span class="invalid-tag">无效</span>';
+          else if(e.confidence === 'confirmed') badge='<span class="confirmed-badge">已确认</span>';
+          else if(e.confidence==='low') badge='<span class="badge-partial">⚠</span>' + (e.modified?'<span class="modified-badge">修改</span>':'');
+          else if(e.modified) badge='<span class="modified-badge">修改</span>';
+          else badge='<span class="badge-matched">✓</span>';
+          sub.innerHTML = '📅 ' + e.date + ' · ' + e.person + ' · ¥' + e.amount.toFixed(2) + ' ' + badge;
+          sub.onclick = function(ev) { ev.stopPropagation(); showExpenseDetail(e); };
+          el.appendChild(sub);
+        });
+      });
+    });
+  }
+  renderUnmatchPanel();
+  renderWarnings();
+  renderMatchStats();
+  // Default show all
+  showAllExpenses();
+}
+
+function renderMatchStats() {
+  var el = document.getElementById('matchStats');
+  var total = expenseItems.filter(function(e){return !e.invalidated;}).length;
+  var low = expenseItems.filter(function(e){return !e.invalidated && e.confidence !== 'confirmed' && (e.confidence==='low'||e.warn);}).length;
+  var modified = expenseItems.filter(function(e){return !e.invalidated && e.modified;}).length;
+  var confirmed = expenseItems.filter(function(e){return !e.invalidated && e.confidence === 'confirmed';}).length;
+  var invalid = expenseItems.filter(function(e){return e.invalidated;}).length;
+  var un = unmatchedAttachments.length;
+  var html = '<span class="stat-badge">费用项：' + total + ' 项</span>';
+  if (confirmed > 0) html += '<span class="stat-badge" style="background:#dcfce7;border-color:#bbf7d0;color:#166534;">✓ 已确认：' + confirmed + ' 项</span>';
+  if (low > 0) html += '<span class="stat-badge warn">⚠ 待确认：' + low + ' 项</span>';
+  if (modified > 0) html += '<span class="stat-badge warn">✏️ 已人工调整：' + modified + ' 项</span>';
+  if (invalid > 0) html += '<span class="stat-badge" style="background:#fee2e2;border-color:#fecaca;color:#991b1b;">🚫 已标记无效：' + invalid + ' 项</span>';
+  if (un > 0) html += '<span class="stat-badge warn">📎 未匹配附件：' + un + ' 个</span>';
+  el.innerHTML = html;
+  // Update submit button
+  var activeWarns = warningItems.filter(function(w){return !w.dismissed;}).length;
+  document.getElementById('submitConfirmBtn').disabled = (activeWarns > 0);
+  document.getElementById('submitConfirmBtn').textContent = activeWarns > 0 ? '尚有 ' + activeWarns + ' 条告警未处理' : '确认无误，回填到上游系统';
+}
+
+function showAllExpenses() {
+  var detail = document.getElementById('matchDetail');
+  detail.textContent = '';
+  var h3 = document.createElement('div');
+  h3.style.cssText = 'font-size:13px;margin-bottom:10px;color:#555;';
+  var visible = expenseItems.filter(function(e){return !e.invalidated;});
+  h3.innerHTML = '<strong>全部费用项</strong> · ' + visible.length + ' 项';
+  detail.appendChild(h3);
+  visible.forEach(function(e) { buildExpenseCard(e); });
+  // Also show invalidated
+  var inv = expenseItems.filter(function(e){return e.invalidated;});
+  if (inv.length > 0) {
+    var sep = document.createElement('div');
+    sep.style.cssText = 'font-size:11px;color:#999;margin:16px 0 8px;padding:6px 10px;background:#fef2f2;border-radius:6px;';
+    sep.textContent = '🚫 已标记无效 (' + inv.length + ' 项)';
+    detail.appendChild(sep);
+    inv.forEach(function(e) { buildExpenseCard(e); });
+  }
+}
+
+function showFilteredExpenses(items, title) {
+  var detail = document.getElementById('matchDetail');
+  detail.textContent = '';
+  var h3 = document.createElement('div');
+  h3.style.cssText = 'font-size:13px;margin-bottom:10px;color:#555;';
+  var valid = items.filter(function(e){return !e.invalidated;});
+  h3.innerHTML = '<strong>' + title + '</strong> · ' + valid.length + ' 项';
+  detail.appendChild(h3);
+  valid.forEach(function(e) { buildExpenseCard(e); });
+}
+
+function filterByTimeline(key, items) {
+  var detail = document.getElementById('matchDetail');
+  detail.textContent = '';
+  var h3 = document.createElement('div');
+  h3.style.cssText = 'font-size:13px;margin-bottom:10px;color:#555;';
+  h3.innerHTML = '📍 <strong>' + key + '</strong> · ' + items.length + ' 项费用';
+  detail.appendChild(h3);
+  items.forEach(function(e) { buildExpenseCard(e); });
+}
+function filterByCategory(key, items) {
+  var detail = document.getElementById('matchDetail');
+  detail.textContent = '';
+  var h3 = document.createElement('div');
+  h3.style.cssText = 'font-size:13px;margin-bottom:10px;color:#555;';
+  h3.innerHTML = (BIZ_ICONS[key]||'📎') + ' <strong>' + key + '</strong> · ' + items.length + ' 项费用';
+  detail.appendChild(h3);
+  var locs = {};
+  items.forEach(function(e) { if(!locs[e.location]) locs[e.location]=[]; locs[e.location].push(e); });
+  Object.keys(locs).forEach(function(loc) {
+    var locH = document.createElement('div');
+    locH.style.cssText = 'font-size:11px;color:#888;margin:8px 0 4px;padding-left:4px;';
+    locH.textContent = '📍 ' + loc + ' (' + locs[loc].length + ')';
+    detail.appendChild(locH);
+    locs[loc].forEach(function(e) { buildExpenseCard(e); });
+  });
+}
+
+function showExpenseDetail(e) {
+  document.getElementById('matchDetail').textContent = '';
+  buildExpenseCard(e);
+}
+
+function buildExpenseCard(e) {
+  var detail = document.getElementById('matchDetail');
+  var card = document.createElement('div');
+  card.className = 'expense-detail';
+  if (e.invalidated) card.classList.add('invalidated');
+  if (e.confidence === 'confirmed') card.classList.add('confirmed');
+  card.setAttribute('data-expense-id', e.id);
+
+  // Header row
+  var hdr = document.createElement('div');
+  hdr.className = 'ed-header';
+  hdr.innerHTML = '<span class="ec-cat ' + e.catClass + ' inline-edit cat-editable" data-field="cat" data-id="' + e.id + '">' + e.cat + '</span>';
+  hdr.innerHTML += '<span class="inline-edit" data-field="person" data-id="' + e.id + '" style="font-size:12px;">' + e.person + '</span>';
+  var confText = '', confClass = '';
+  if (e.confidence === 'confirmed') { confText = '✓ 已确认'; confClass = 'confirmed-tag'; }
+  else if (e.confidence === 'high') { confText = '高置信'; confClass = 'conf-high'; }
+  else { confText = '待确认'; confClass = 'conf-low'; }
+  hdr.innerHTML += '<span class="confidence ' + confClass + '">' + confText + '</span>';
+  if (e.modified) hdr.innerHTML += '<span class="modified-badge">已修改</span>';
+  if (e.invalidated) hdr.innerHTML += '<span class="invalid-tag">已无效</span>';
+  if (e.confidence === 'confirmed') hdr.innerHTML += '<span class="confirmed-badge">已确认</span>';
+  hdr.innerHTML += '<span class="ed-amount inline-edit" data-field="amount" data-id="' + e.id + '" style="white-space:nowrap;">¥' + e.amount.toFixed(2) + '</span>';
+  card.appendChild(hdr);
+
+  // Meta row
+  var meta = document.createElement('div');
+  meta.className = 'ed-meta';
+  meta.innerHTML = '<span>📍 <span class="inline-edit" data-field="location" data-id="' + e.id + '">' + e.location + '</span></span>';
+  meta.innerHTML += '<span>📅 <span class="inline-edit" data-field="date" data-id="' + e.id + '">' + e.date + '</span></span>';
+  meta.innerHTML += '<span class="inline-edit" data-field="desc" data-id="' + e.id + '">' + e.desc + '</span>';
+  card.appendChild(meta);
+
+  // Warning
+  if (e.warn) {
+    var warnDiv = document.createElement('div');
+    warnDiv.style.cssText = 'background:#fff7ed;border:1px solid #fde68a;padding:6px 10px;border-radius:6px;font-size:11px;margin-bottom:6px;';
+    warnDiv.textContent = e.warn;
+    card.appendChild(warnDiv);
+  }
+
+  // Matches area
+  var invoices = e.matches.filter(function(m){ return m.type==='invoice'; });
+  var receipts = e.matches.filter(function(m){ return m.type==='receipt'; });
+  if (invoices.length > 0 || receipts.length > 0) {
+    var mArea = document.createElement('div');
+    mArea.className = 'ed-matches';
+
+    if (invoices.length > 0) {
+      var invLabel = document.createElement('div');
+      invLabel.style.cssText = 'font-size:11px;color:#888;margin:6px 0 2px;padding-left:4px;';
+      invLabel.textContent = '🧾 关联发票';
+      mArea.appendChild(invLabel);
+      invoices.forEach(function(m) {
+        var matchIdx = e.matches.indexOf(m);
+        var row = document.createElement('div');
+        var cls = m.status==='matched'?'matched':'warn';
+        var dotCls = m.status==='matched'?'dot-green':'dot-orange';
+        row.className = 'ed-match ' + cls;
+        row.innerHTML = '<span class="dot ' + dotCls + '"></span><span>' + m.name + '</span>';
+        if (m.amount > 0) row.innerHTML += '<span style="font-weight:600;">¥' + m.amount.toFixed(2) + '</span>';
+        if (m.status==='matched') row.innerHTML += '<span style="font-size:10px;color:#888;">精确匹配</span>';
+        else row.innerHTML += '<span style="font-size:10px;color:#f59e0b;">待匹配</span>';
+        row.innerHTML += '<span class="confidence ' + (m.confidence==='high'?'conf-high':'conf-low') + '" style="margin-left:auto;">' + (m.confidence==='high'?'高置信':'低置信') + '</span>';
+        var delBtn = document.createElement('span');
+        delBtn.style.cssText = 'color:#ccc;cursor:pointer;font-size:12px;padding:0 2px;margin-left:4px;';
+        delBtn.textContent = '×';
+        delBtn.title = '解除关联';
+        delBtn.onclick = function(ev) { ev.stopPropagation(); ev.preventDefault(); unlinkInvoice(e.id, matchIdx); };
+        row.appendChild(delBtn);
+        mArea.appendChild(row);
+      });
+    }
+
+    if (receipts.length > 0) {
+      var recLabel = document.createElement('div');
+      recLabel.style.cssText = 'font-size:11px;color:#888;margin:6px 0 2px;padding-left:4px;';
+      recLabel.innerHTML = '📄 关联水单 <span style="font-size:10px;color:#aaa;">（可拖拽重新关联）</span>';
+      mArea.appendChild(recLabel);
+      receipts.forEach(function(m) {
+        var matchIdx = e.matches.indexOf(m);
+        var rcCls = m.status==='matched'?'matched-receipt':'missing-receipt';
+        var rcLabel = m.status==='matched'?'已匹配':'待确认';
+        var row = document.createElement('div');
+        row.className = 'receipt-row ' + rcCls;
+        row.setAttribute('draggable', 'true');
+        row.setAttribute('data-expense-id', e.id);
+        row.setAttribute('data-match-idx', matchIdx);
+        row.innerHTML = '<span style="font-size:14px;">📄</span><span>' + m.name + '</span><span style="font-size:10px;color:' + (m.status==='matched'?'#16a34a':'#f59e0b') + ';margin-left:auto;">' + rcLabel + '</span>';
+        var delBtn = document.createElement('span');
+        delBtn.style.cssText = 'color:#ccc;cursor:pointer;font-size:12px;padding:0 2px;margin-left:4px;';
+        delBtn.textContent = '×';
+        delBtn.title = '解除关联';
+        delBtn.onclick = function(ev) { ev.stopPropagation(); ev.preventDefault(); unlinkReceipt(e.id, matchIdx); };
+        row.appendChild(delBtn);
+
+        // Drag events
+        row.addEventListener('dragstart', function(ev) {
+          dragReceiptData = { expenseId: e.id, matchIdx: matchIdx };
+          this.classList.add('dragging');
+          ev.dataTransfer.effectAllowed = 'move';
+          ev.dataTransfer.setData('text/plain', '');
+        });
+        row.addEventListener('dragend', function() { this.classList.remove('dragging'); });
+        mArea.appendChild(row);
+      });
+    }
+    card.appendChild(mArea);
+  }
+
+  // Drop zone hint
+  var dropHint = document.createElement('div');
+  dropHint.className = 'drop-zone-hint';
+  dropHint.textContent = '📥 拖拽水单/附件到此处进行关联';
+  card.appendChild(dropHint);
+
+  // Card actions (not for invalidated)
+  if (!e.invalidated) {
+    var actRow = document.createElement('div');
+    actRow.className = 'card-actions-row';
+    if (e.confidence === 'confirmed') {
+      actRow.innerHTML = '<span class="card-action-btn" style="color:#f59e0b;border-color:#f59e0b;" onclick="unconfirmItem(' + e.id + ')">↩ 取消确认</span>';
+    } else if (e.confidence !== 'high') {
+      actRow.innerHTML = '<span class="confirm-btn" onclick="confirmItem(' + e.id + ')">✓ 确认此项</span>';
+    }
+    actRow.innerHTML += '<span class="card-action-btn" onclick="addAttachment(' + e.id + ')">＋ 关联附件</span>';
+    actRow.innerHTML += '<span class="card-action-btn" onclick="openMergeModal(' + e.id + ')">⇄ 合并到此项</span>';
+    actRow.innerHTML += '<span class="card-action-btn danger" onclick="markInvalid(' + e.id + ')">标记无效</span>';
+    card.appendChild(actRow);
+  } else {
+    var restoreRow = document.createElement('div');
+    restoreRow.className = 'card-actions-row';
+    restoreRow.innerHTML = '<span class="card-action-btn" onclick="restoreItem(' + e.id + ')" style="color:#16a34a;">恢复有效</span>';
+    card.appendChild(restoreRow);
+  }
+
+  // Drag over/drop for card
+  card.addEventListener('dragover', function(ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    this.classList.add('drag-over');
+  });
+  card.addEventListener('dragleave', function(ev) {
+    ev.preventDefault();
+    if (!this.contains(ev.relatedTarget)) this.classList.remove('drag-over');
+  });
+  card.addEventListener('drop', function(ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    this.classList.remove('drag-over');
+    var targetExpenseId = parseInt(this.getAttribute('data-expense-id'));
+    // Receipt from another expense
+    if (dragReceiptData && dragReceiptData.expenseId !== targetExpenseId) {
+      moveReceipt(dragReceiptData.expenseId, dragReceiptData.matchIdx, targetExpenseId);
+    }
+    // Unmatch attachment
+    if (dragUnmatchData) {
+      moveUnmatchToExpense(dragUnmatchData, targetExpenseId);
+    }
+    dragReceiptData = null;
+    dragUnmatchData = null;
+  });
+
+  // Bind inline edit
+  card.querySelectorAll('.inline-edit').forEach(function(el) {
+    el.addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      startInlineEdit(this);
+    });
+  });
+
+  detail.appendChild(card);
+}
+
+// ── Inline Edit ──
+function startInlineEdit(el) {
+  var field = el.getAttribute('data-field');
+  var id = parseInt(el.getAttribute('data-id'));
+  var exp = expenseItems.find(function(e){ return e.id === id; });
+  if (!exp || exp.invalidated) return;
+
+  if (field === 'cat') {
+    var select = document.createElement('select');
+    select.className = 'inline-select';
+    var cats = ['火车票','市内交通费','酒店','餐饮','机票','车船票','机票服务费','其他'];
+    cats.forEach(function(c) {
+      var opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      if (c === exp.cat) opt.selected = true;
+      select.appendChild(opt);
+    });
+    el.textContent = ''; el.appendChild(select);
+    el.classList.add('editing');
+    select.focus();
+    select.addEventListener('blur', function() { finishInlineEdit(el, field, id, select.value); });
+    select.addEventListener('change', function() { finishInlineEdit(el, field, id, select.value); });
+  } else if (field === 'amount') {
+    var input = document.createElement('input');
+    input.type = 'number'; input.step = '0.01';
+    input.className = 'inline-input';
+    input.value = exp.amount;
+    input.style.width = '90px';
+    el.textContent = ''; el.appendChild(input);
+    el.classList.add('editing');
+    input.focus(); input.select();
+    input.addEventListener('blur', function() { finishInlineEdit(el, field, id, parseFloat(input.value)||0); });
+    input.addEventListener('keydown', function(ev) { if (ev.key==='Enter') { input.blur(); } });
+  } else {
+    var input = document.createElement('input');
+    input.type = 'text'; input.className = 'inline-input';
+    input.value = exp[field] || '';
+    input.style.width = field==='date'?'110px':field==='location'?'140px':'180px';
+    el.textContent = ''; el.appendChild(input);
+    el.classList.add('editing');
+    input.focus(); input.select();
+    input.addEventListener('blur', function() { finishInlineEdit(el, field, id, input.value); });
+    input.addEventListener('keydown', function(ev) { if (ev.key==='Enter') { input.blur(); } });
+  }
+}
+
+function finishInlineEdit(el, field, id, value) {
+  var exp = expenseItems.find(function(e){ return e.id === id; });
+  if (!exp) return;
+  var oldVal = exp[field];
+  if (field === 'amount') {
+    exp.amount = Math.round(value * 100) / 100;
+  } else if (field === 'cat') {
+    exp.cat = value;
+    exp.catClass = getCatClass(value);
+  } else {
+    exp[field] = value;
+  }
+  if (exp[field] !== oldVal) exp.modified = true;
+  el.classList.remove('editing');
+  renderTimelineTree();
+}
+
+// ── Receipt Unlink ──
+function unlinkReceipt(expenseId, matchIdx) {
+  var exp = expenseItems.find(function(e){ return e.id === expenseId; });
+  if (!exp) return;
+  var removed = exp.matches.splice(matchIdx, 1)[0];
+  if (removed) {
+    unmatchedAttachments.push({ id: 'ua' + Date.now(), name: removed.name, type: 'receipt', hint: exp.cat });
+    exp.modified = true;
+    exp.warn = (exp.warn||'') + ' ⚠ 已解除水单关联';
+    refreshMatchDisplay();
+  }
+}
+
+// ── Invoice Unlink ──
+function unlinkInvoice(expenseId, matchIdx) {
+  var exp = expenseItems.find(function(e){ return e.id === expenseId; });
+  if (!exp) return;
+  var removed = exp.matches.splice(matchIdx, 1)[0];
+  if (removed) {
+    unmatchedAttachments.push({ id: 'ua' + Date.now(), name: removed.name, type: 'invoice', hint: exp.cat });
+    // 扣除发票金额
+    if (removed.amount > 0) {
+      exp.amount = Math.round((exp.amount - removed.amount) * 100) / 100;
+      if (exp.amount < 0) exp.amount = 0;
+    }
+    exp.modified = true;
+    var warnMsg = '⚠ 已解除发票关联（原' + exp.cat + '发票 ¥' + removed.amount.toFixed(2) + '），请重新匹配';
+    exp.warn = exp.warn ? exp.warn + ' | ' + warnMsg : warnMsg;
+    // 如果解除后没有发票了，降低置信度
+    var hasInvoice = exp.matches.some(function(m){ return m.type==='invoice'; });
+    if (!hasInvoice) exp.confidence = 'low';
+    refreshMatchDisplay();
+  }
+}
+
+// ── Add Attachment ──
+function addAttachment(expenseId) {
+  var exp = expenseItems.find(function(e){ return e.id === expenseId; });
+  if (!exp) return;
+  showUnmatchPicker(expenseId);
+}
+
+function showUnmatchPicker(expenseId) {
+  if (unmatchedAttachments.length === 0) { alert('没有可关联的未匹配附件'); return; }
+  var choices = unmatchedAttachments.map(function(a, i) {
+    return i + '. ' + (a.type==='invoice'?'🧾':'📄') + ' ' + a.name;
+  }).join('\n');
+  var idx = prompt('选择要关联的附件序号：\n' + choices);
+  if (idx === null) return;
+  var i = parseInt(idx);
+  if (isNaN(i) || i < 0 || i >= unmatchedAttachments.length) { alert('无效序号'); return; }
+  moveUnmatchToExpense(unmatchedAttachments[i].id, expenseId);
+}
+
+function moveUnmatchToExpense(uaId, expenseId) {
+  var idx = unmatchedAttachments.findIndex(function(a){ return a.id === uaId; });
+  if (idx < 0) return;
+  var att = unmatchedAttachments.splice(idx, 1)[0];
+  var exp = expenseItems.find(function(e){ return e.id === expenseId; });
+  if (!exp) return;
+  var mType = att.type === 'other' ? 'receipt' : att.type;
+  exp.matches.push({ type: mType, name: att.name, amount: 0, status: 'matched', confidence: 'high' });
+  exp.modified = true;
+  // 若所有缺失已补全，自动隐藏相关告警
+  var stillMissing = exp.matches.some(function(m){ return m.status === 'missing'; });
+  if (!stillMissing) autoDismissForItem(exp);
+  refreshMatchDisplay();
+}
+
+// ── Mark Invalid / Restore ──
+function markInvalid(id) {
+  if (!confirm('确定将此费用项标记为无效（AI 误识别）？标记后仍可恢复。')) return;
+  var exp = expenseItems.find(function(e){ return e.id === id; });
+  if (!exp) return;
+  exp.invalidated = true;
+  exp.modified = true;
+  exp.warn = null;
+  refreshMatchDisplay();
+}
+
+function restoreItem(id) {
+  var exp = expenseItems.find(function(e){ return e.id === id; });
+  if (!exp) return;
+  exp.invalidated = false;
+  refreshMatchDisplay();
+}
+
+// ── Confirm Item ──
+function confirmItem(id) {
+  var exp = expenseItems.find(function(e){ return e.id === id; });
+  if (!exp) return;
+  exp.confidence = 'confirmed';
+  // 保存原始状态，便于撤销
+  exp._confirmWarn = exp.warn;
+  exp._confirmMatchStatuses = exp.matches.map(function(m) { return m.status; });
+  // 清除条目级警告（已在确认时视为已知悉）
+  exp.warn = null;
+  // 连带更新所有子匹配状态：missing → matched
+  exp.matches.forEach(function(m) {
+    if (m.status === 'missing') m.status = 'matched';
+  });
+  // 自动隐藏针对此费用项的告警
+  autoDismissForItem(exp);
+  refreshMatchDisplay();
+}
+
+function unconfirmItem(id) {
+  var exp = expenseItems.find(function(e){ return e.id === id; });
+  if (!exp) return;
+  exp.confidence = 'low';
+  // 还原确认前的状态
+  if (exp._confirmWarn !== undefined) { exp.warn = exp._confirmWarn; delete exp._confirmWarn; }
+  if (exp._confirmMatchStatuses) {
+    exp.matches.forEach(function(m, i) {
+      if (i < exp._confirmMatchStatuses.length) m.status = exp._confirmMatchStatuses[i];
+    });
+    delete exp._confirmMatchStatuses;
+  }
+  // 还原自动隐藏的告警
+  autoRestoreForItem(exp);
+  refreshMatchDisplay();
+}
+
+// ── Merge ──
+function openMergeModal(targetId) {
+  mergeTargetId = targetId;
+  mergeSourceId = null;
+  document.getElementById('confirmMergeBtn').disabled = true;
+  var list = document.getElementById('mergeList');
+  list.textContent = '';
+  var others = expenseItems.filter(function(e){ return e.id !== targetId; });
+  if (others.length === 0) {
+    list.innerHTML = '<div style="color:#888;font-size:12px;">没有其他费用项可合并</div>';
+    document.getElementById('mergeModal').classList.add('show');
+    return;
+  }
+  others.forEach(function(e) {
+    var opt = document.createElement('div');
+    opt.className = 'merge-option';
+    opt.innerHTML = (BIZ_ICONS[e.cat]||'📎') + ' <strong>' + e.cat + '</strong> · ' + e.person + ' · ¥' + e.amount.toFixed(2) + ' · ' + e.date;
+    if (e.invalidated) opt.innerHTML += ' <span class="invalid-tag">无效</span>';
+    opt.onclick = function() {
+      document.querySelectorAll('.merge-option').forEach(function(o){ o.classList.remove('selected'); });
+      this.classList.add('selected');
+      mergeSourceId = e.id;
+      document.getElementById('confirmMergeBtn').disabled = false;
+    };
+    list.appendChild(opt);
+  });
+  document.getElementById('mergeModal').classList.add('show');
+}
+
+function closeMergeModal() {
+  document.getElementById('mergeModal').classList.remove('show');
+  mergeSourceId = null; mergeTargetId = null;
+}
+
+function confirmMerge() {
+  if (!mergeSourceId || !mergeTargetId) return;
+  var src = expenseItems.find(function(e){ return e.id === mergeSourceId; });
+  var tgt = expenseItems.find(function(e){ return e.id === mergeTargetId; });
+  if (!src || !tgt) return;
+  // Move all matches to target
+  src.matches.forEach(function(m) { tgt.matches.push(m); });
+  tgt.amount += src.amount;
+  tgt.amount = Math.round(tgt.amount * 100) / 100;
+  tgt.modified = true;
+  tgt.desc = tgt.desc + '（含' + src.cat + ' ¥' + src.amount.toFixed(2) + '）';
+  // Remove source
+  var si = expenseItems.indexOf(src);
+  if (si >= 0) expenseItems.splice(si, 1);
+  closeMergeModal();
+  refreshMatchDisplay();
+}
+
+// ── New Expense ──
+function showNewExpenseForm() {
+  document.getElementById('newExpenseForm').classList.add('show');
+  document.getElementById('newExpBtn').style.display = 'none';
+}
+
+function cancelNewExpense() {
+  document.getElementById('newExpenseForm').classList.remove('show');
+  document.getElementById('newExpBtn').style.display = 'block';
+  document.getElementById('newExpCat').value = '';
+  document.getElementById('newExpAmount').value = '';
+  document.getElementById('newExpDate').value = '';
+  document.getElementById('newExpDesc').value = '';
+  document.getElementById('newExpLocation').value = '';
+  document.getElementById('newExpPerson').value = '';
+}
+
+function createNewExpense() {
+  var cat = document.getElementById('newExpCat').value;
+  var amount = parseFloat(document.getElementById('newExpAmount').value) || 0;
+  var date = document.getElementById('newExpDate').value;
+  var desc = document.getElementById('newExpDesc').value;
+  var location = document.getElementById('newExpLocation').value;
+  var person = document.getElementById('newExpPerson').value;
+  if (!cat || amount <= 0 || !date) { alert('请至少填写费用类别、金额和日期'); return; }
+  var newItem = {
+    id: nextExpenseId++, cat: cat, catClass: getCatClass(cat),
+    person: person || '未知', location: location || '未知',
+    date: date, amount: amount, confidence: 'high',
+    desc: desc || cat, warn: null, modified: true, invalidated: false,
+    matches: []
+  };
+  // 仅自动关联 hint 匹配当前类别的附件，其余保留在未匹配区
+  var related = [], remaining = [];
+  unmatchedAttachments.forEach(function(a) {
+    if (a.hint && (cat.indexOf(a.hint) >= 0 || a.hint.indexOf(cat.replace('费','')) >= 0 || cat.indexOf(a.hint.replace('费','')) >= 0)) {
+      related.push(a);
+    } else {
+      remaining.push(a);
+    }
+  });
+  if (related.length > 0) {
+    newItem.matches = related.map(function(a) {
+      return { type: a.type==='other'?'receipt':a.type, name: a.name, amount: 0, status: 'matched', confidence: 'high' };
+    });
+  }
+  unmatchedAttachments = remaining;
+  expenseItems.push(newItem);
+  // 新建费用项后自动隐藏同类别的告警
+  autoDismissForItem(newItem);
+  cancelNewExpense();
+  refreshMatchDisplay();
+}
+
+// ── Drag from unmatch panel ──
+var dragUnmatchData = null;
+function renderUnmatchPanel() {
+  var el = document.getElementById('unmatchList');
+  el.textContent = '';
+  if (unmatchedAttachments.length === 0) {
+    el.innerHTML = '<div style="font-size:10px;color:#aaa;text-align:center;padding:8px;">所有附件已全部匹配</div>';
+    return;
+  }
+  unmatchedAttachments.forEach(function(a, idx) {
+    var row = document.createElement('div');
+    row.className = 'unmatch-item';
+    row.setAttribute('draggable', 'true');
+    row.setAttribute('data-ua-id', a.id);
+    var typeIcon = a.type==='invoice'?'🧾':a.type==='receipt'?'📄':'📎';
+    var typeTag = a.type==='invoice'?'type-invoice':a.type==='receipt'?'type-receipt':'type-other';
+    row.innerHTML = typeIcon + ' <span class="name">' + a.name + '</span><span class="type-tag ' + typeTag + '">' + a.hint + '</span>';
+    row.addEventListener('dragstart', function(ev) {
+      dragUnmatchData = a.id;
+      this.classList.add('dragging');
+      ev.dataTransfer.effectAllowed = 'move';
+      ev.dataTransfer.setData('text/plain', '');
+    });
+    row.addEventListener('dragend', function() { this.classList.remove('dragging'); });
+    el.appendChild(row);
+  });
+}
+
+// ── Receipt Drag (existing) ──
+function moveReceipt(fromExpenseId, matchIdx, toExpenseId) {
+  var fromExp = expenseItems.find(function(e){ return e.id === fromExpenseId; });
+  var toExp = expenseItems.find(function(e){ return e.id === toExpenseId; });
+  if (!fromExp || !toExp) return;
+  var receipt = fromExp.matches[matchIdx];
+  if (!receipt || receipt.type !== 'receipt') return;
+  fromExp.matches.splice(matchIdx, 1);
+  toExp.matches.push(receipt);
+  fromExp.modified = true;
+  toExp.modified = true;
+  refreshMatchDisplay();
+}
+
+function refreshMatchDisplay() {
+  renderTimelineTree();
+}
+
+function renderWarnings() {
+  var el = document.getElementById('warnBar');
+  el.textContent = '';
+  var activeWarns = warningItems.filter(function(w){ return !w.dismissed; });
+  if (activeWarns.length === 0) {
+    el.innerHTML = '<div style="font-size:11px;color:#888;padding:4px 8px;">✅ 所有告警已处理</div>';
+    return;
+  }
+  activeWarns.forEach(function(w) {
+    var card = document.createElement('span');
+    card.className = 'warn-card';
+    if (w.dismissed) card.classList.add('dismissed');
+    var prefix = w.type==='miss'?'🔴 ':'⚠ ';
+    card.innerHTML = prefix + w.text;
+    var actSpan = document.createElement('span');
+    actSpan.className = 'warn-actions';
+    var ignoreBtn = document.createElement('button');
+    ignoreBtn.className = 'warn-act-btn warn-ignore';
+    ignoreBtn.textContent = '忽略';
+    ignoreBtn.title = '标记为已知且接受';
+    ignoreBtn.onclick = function() { dismissWarning(w.id); };
+    actSpan.appendChild(ignoreBtn);
+    if (w.targetExpenseId) {
+      var gotoBtn = document.createElement('button');
+      gotoBtn.className = 'warn-act-btn warn-goto';
+      gotoBtn.textContent = '去处理';
+      gotoBtn.title = '跳转到相关费用项';
+      gotoBtn.onclick = function() {
+        var exp = expenseItems.find(function(e){ return e.id === w.targetExpenseId; });
+        if (exp) { showExpenseDetail(exp); }
+      };
+      actSpan.appendChild(gotoBtn);
+    }
+    card.appendChild(actSpan);
+    el.appendChild(card);
+  });
+}
+
+function dismissWarning(wid) {
+  var w = warningItems.find(function(x){ return x.id === wid; });
+  if (w) { w.dismissed = true; delete w._autoDismissed; }
+  renderWarnings();
+  renderMatchStats();
+}
+
+// 自动隐藏与费用项相关的告警（确认/创建时调用）
+function autoDismissForItem(exp) {
+  var changed = false;
+  warningItems.forEach(function(w) {
+    if (w.dismissed) return;
+    // 按 targetExpenseId 精确匹配，或按 categoryHint 匹配费用类别
+    var match = (w.targetExpenseId && w.targetExpenseId === exp.id) ||
+                (w.categoryHint && exp.cat.indexOf(w.categoryHint) >= 0);
+    if (match) {
+      w.dismissed = true;
+      w._autoDismissed = true;
+      changed = true;
+    }
+  });
+  if (changed) { renderWarnings(); renderMatchStats(); }
+}
+
+// 取消确认/删除时还原自动隐藏的告警
+function autoRestoreForItem(exp) {
+  var changed = false;
+  warningItems.forEach(function(w) {
+    if (!w.dismissed || !w._autoDismissed) return;
+    var match = (w.targetExpenseId && w.targetExpenseId === exp.id) ||
+                (w.categoryHint && exp.cat.indexOf(w.categoryHint) >= 0);
+    if (match) {
+      w.dismissed = false;
+      delete w._autoDismissed;
+      changed = true;
+    }
+  });
+  if (changed) { renderWarnings(); renderMatchStats(); }
+}
+
+function submitConfirm() {
+  var activeWarns = warningItems.filter(function(w){ return !w.dismissed; });
+  if (activeWarns.length > 0) {
+    if (!confirm('仍有 ' + activeWarns.length + ' 条告警未处理，是否确认回填？')) return;
+  }
+  // 标记所有告警为已处理
+  warningItems.forEach(function(w){ w.dismissed = true; });
+  var modifiedCount = expenseItems.filter(function(e){ return e.modified && !e.invalidated; }).length;
+  var confirmedCount = expenseItems.filter(function(e){ return e.confidence === 'confirmed' && !e.invalidated; }).length;
+  var invalidCount = expenseItems.filter(function(e){ return e.invalidated; }).length;
+  var summary = '回填完成。有效费用项 ' + (expenseItems.length - invalidCount) + ' 条';
+  if (confirmedCount > 0) summary += '，其中 ' + confirmedCount + ' 条已确认';
+  if (modifiedCount > 0) summary += '，' + modifiedCount + ' 条经人工调整';
+  if (invalidCount > 0) summary += '，已标记无效 ' + invalidCount + ' 条';
+  document.getElementById('panel-3').querySelector('.desc').textContent = summary + '。报账单号: YGBX20260300282';
+  goStep(3);
+}
+
+// ══════════ NAVIGATION ══════════
+function goStep(n) {
+  var panels = document.querySelectorAll('.panel');
+  for (var i=0;i<panels.length;i++) panels[i].classList.remove('active');
+  document.getElementById('panel-'+n).classList.add('active');
+  var steps = document.querySelectorAll('.step');
+  for (var j=0;j<steps.length;j++) {
+    steps[j].classList.remove('active','done');
+    if (j<n) steps[j].classList.add('done');
+    if (j===n) steps[j].classList.add('active');
+  }
+  if (n===2) { renderTimelineTree(); }
+  if (n===0) renderFiles();
+}
+
+// ══════════ DEMO DATA ══════════
+function loadDemoFiles() {
+  var demos = [
+    { name:'26119110010001769764_预览文件.jpg', size:245000, source:'upload' },
+    { name:'26119110010001788652_预览文件.jpg', size:238000, source:'upload' },
+    { name:'26329166854000316036_预览文件.jpg', size:251000, source:'upload' },
+    { name:'26329166854000319125_预览文件.jpg', size:242000, source:'upload' },
+    { name:'滴滴电子发票_预览文件.jpg', size:180000, source:'upload' },
+    { name:'滴滴电子发票_预览文件(2).jpg', size:175000, source:'upload' },
+    { name:'dzfp_26322000001807300036_预览文件.jpg', size:160000, source:'upload' },
+    { name:'滴滴出行行程报销单.pdf', size:520000, source:'upload' },
+    { name:'酒店住宿水单.pdf', size:0, source:'upload' },
+    { name:'报销附件包.zip', size:3500000, source:'upload' },
+  ];
+  demos.forEach(function(d) {
+    allFiles.push({ id:++fileIdCounter, name:d.name, size:d.size, source:d.source, zipParent:null, formatGroup:getFormatGroup(d.name), bizGroup:null, previewUrl:null, warnings:validateFile(d.name,d.size) });
+  });
+  [{ name:'苏州酒店发票.jpg', size:210000, source:'zip' },{ name:'餐饮水单_苏州乡兆嘉巷.jpg', size:150000, source:'zip' },{ name:'市内交通费汇总.xlsx', size:32000, source:'zip' },{ name:'某未知文件.xyz', size:50000, source:'upload' }].forEach(function(d) {
+    allFiles.push({ id:++fileIdCounter, name:d.name, size:d.size, source:d.source, zipParent:null, formatGroup:getFormatGroup(d.name), bizGroup:null, previewUrl:null, warnings:validateFile(d.name,d.size) });
+  });
+  renderFiles();
+}
+
+// Supplement file handling
+(function() {
+  var sdz = document.getElementById('suppDropZone');
+  var sfi = document.getElementById('suppFileInput');
+  sdz.addEventListener('click', function() { sfi.click(); });
+  sdz.addEventListener('dragover', function(e) { e.preventDefault(); sdz.style.borderColor='#22c55e'; });
+  sdz.addEventListener('dragleave', function() { sdz.style.borderColor='#c7c9d4'; });
+  sdz.addEventListener('drop', function(e) { e.preventDefault(); sdz.style.borderColor='#c7c9d4'; addFiles(e.dataTransfer.files, 'upload'); });
+  sfi.addEventListener('change', function() { addFiles(this.files, 'upload'); this.value = ''; });
+})();
+
+goStep(0);
+loadDemoFiles();
+</script>
+</body>
+</html>

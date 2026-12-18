@@ -1,0 +1,3508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人工作台</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --secondary: #2d5a87;
+            --accent: #4facfe;
+            --accent-light: #00f2fe;
+            --bg: #f0f4f8;
+            --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #e2ecf5 50%, #f7fafc 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-bg-hover: rgba(255, 255, 255, 1);
+            --text-primary: #1a365d;
+            --text-secondary: #64748b;
+            --border: rgba(0, 0, 0, 0.08);
+            --border-hover: rgba(79, 172, 254, 0.5);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 8px 30px rgba(79, 172, 254, 0.12);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --note-yellow: #fef9c3;
+            --note-green: #dcfce7;
+            --note-blue: #dbeafe;
+            --note-pink: #fce7f3;
+            --note-purple: #f3e8ff;
+            --note-orange: #ffedd5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: 
+                radial-gradient(circle at 10% 10%, rgba(79, 172, 254, 0.06) 0%, transparent 30%),
+                radial-gradient(circle at 90% 90%, rgba(0, 242, 254, 0.04) 0%, transparent 30%),
+                radial-gradient(circle at 50% 50%, rgba(79, 172, 254, 0.02) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-2%, -2%) rotate(1deg); }
+        }
+
+        /* ========== Tab 导航栏 ========== */
+        .tab-bar {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+        }
+
+        .tab-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            margin-right: 24px;
+            flex-shrink: 0;
+        }
+
+        .tab-brand-icon {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(79, 172, 254, 0.3);
+        }
+        .tab-brand-icon i { font-size: 18px; color: white; }
+        .tab-brand span {
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 2px;
+            flex: 1;
+            overflow-x: auto;
+        }
+        .tab-nav::-webkit-scrollbar { height: 0; }
+
+        .tab-btn {
+            padding: 14px 18px;
+            border: none;
+            background: transparent;
+            font-size: 0.88rem;
+            font-family: inherit;
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            position: relative;
+            top: 1px;
+        }
+        .tab-btn:hover { color: var(--accent); background: rgba(79,172,254,0.04); }
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            font-weight: 600;
+        }
+        .tab-btn i { font-size: 17px; }
+
+        .tab-actions {
+            flex-shrink: 0;
+            margin-left: 12px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .tab-settings-btn, .tab-action-btn {
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            background: rgba(79, 172, 254, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .tab-settings-btn:hover, .tab-action-btn:hover {
+            background: rgba(79, 172, 254, 0.15);
+            color: var(--accent);
+        }
+        .tab-action-btn.export-btn:hover { color: var(--success); }
+        .tab-action-btn.import-btn:hover { color: #f59e0b; }
+        .backup-indicator {
+            font-size: 14px; cursor: help;
+            opacity: 0.6; transition: opacity 0.2s;
+            user-select: none; margin-right: 2px;
+        }
+        .backup-indicator:hover { opacity: 1; }
+
+        /* ========== 内容区 ========== */
+        .main-content {
+            margin: 0 auto;
+            padding: 12px 32px 12px;
+            width: 100%;
+            max-width: 1600px;
+            height: calc(100vh - 70px - 55px);
+        }
+
+        .tab-panel { display: none; animation: fadeInUp 0.3s ease-out; }
+        .tab-panel.active { display: block; }
+        #tab-nav, #tab-notes, #tab-vault { overflow-y: auto; max-height: 100%; }
+        #tab-weekly { height: 100%; overflow: hidden; }
+        #tab-calendar { display: none; height: 100%; overflow: hidden; }
+        #tab-calendar.active { display: flex; }
+        #tab-calendar .calendar-layout { height: 100%; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 模块1：快捷入口（保留原有样式） ========== */
+        .nav-grid {
+            display: grid;
+            gap: 10px;
+            align-content: start;
+        }
+
+        @media (max-width: 600px) {
+            .nav-grid { grid-template-columns: 1fr; }
+            .main-content { padding: 16px 12px 80px; max-width: none; }
+            .tab-bar { padding: 0 12px; }
+            .tab-btn { padding: 12px 12px; font-size: 0.8rem; }
+        }
+
+        .category-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: cardFadeIn 0.4s ease-out backwards;
+        }
+        .category-card:nth-child(1) { animation-delay: 0.05s; }
+        .category-card:nth-child(2) { animation-delay: 0.1s; }
+        .category-card:nth-child(3) { animation-delay: 0.15s; }
+        .category-card:nth-child(4) { animation-delay: 0.2s; }
+        .category-card:nth-child(5) { animation-delay: 0.25s; }
+        .category-card:nth-child(6) { animation-delay: 0.3s; }
+        .category-card:nth-child(7) { animation-delay: 0.35s; }
+        .category-card:nth-child(8) { animation-delay: 0.4s; }
+        .category-card:nth-child(9) { animation-delay: 0.45s; }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .category-card:hover {
+            background: var(--card-bg-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+        .category-card.dragging { opacity: 0.5; transform: scale(0.95); }
+        .category-card.drag-over {
+            border-color: var(--accent);
+            border-style: dashed;
+            background: rgba(79, 172, 254, 0.06);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .category-icon {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .category-icon i { font-size: 17px; color: white; }
+        .category-title { font-size: 0.95rem; font-weight: 600; }
+
+        .link-list { display: flex; flex-direction: column; gap: 4px; }
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            background: rgba(79, 172, 254, 0.04);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .link-item:hover {
+            background: rgba(79, 172, 254, 0.1);
+            border-color: rgba(79, 172, 254, 0.2);
+            padding-left: 15px;
+        }
+        .link-item:active { transform: scale(0.98); }
+
+        .link-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+        .link-name {
+            font-size: 0.88rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .link-arrow {
+            font-size: 16px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .link-item:hover .link-arrow { color: var(--accent); transform: translateX(3px); }
+
+        .tag { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; font-weight: 500; flex-shrink: 0; }
+        .tag-prod { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .tag-test { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+        .tag-uat { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+
+        /* ========== 模块2：便签墙 ========== */
+        .notes-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .notes-toolbar button {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .notes-toolbar button:hover { background: #f8fafc; border-color: var(--accent); color: var(--accent); }
+        .notes-toolbar .btn-primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .notes-toolbar .btn-primary:hover { background: #3d9be0; }
+        .notes-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .notes-search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,172,254,0.1); }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .note-card {
+            border-radius: 12px;
+            padding: 18px;
+            min-height: 140px;
+            position: relative;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            transition: all 0.25s ease;
+            cursor: default;
+            display: flex;
+            flex-direction: column;
+            animation: cardFadeIn 0.3s ease-out backwards;
+        }
+        .note-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+
+        .note-card.color-yellow { background: var(--note-yellow); }
+        .note-card.color-green { background: var(--note-green); }
+        .note-card.color-blue { background: var(--note-blue); }
+        .note-card.color-pink { background: var(--note-pink); }
+        .note-card.color-purple { background: var(--note-purple); }
+        .note-card.color-orange { background: var(--note-orange); }
+
+        .note-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .note-card-time {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        .note-card-actions {
+            display: flex;
+            gap: 2px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .note-card:hover .note-card-actions { opacity: 1; }
+
+        .note-card-actions button {
+            width: 26px; height: 26px;
+            border-radius: 6px;
+            border: none;
+            background: rgba(0,0,0,0.06);
+            cursor: pointer;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.15s;
+        }
+        .note-card-actions button:hover { background: rgba(0,0,0,0.12); color: var(--text-primary); }
+        .note-card-actions .note-delete-btn:hover { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+        .note-card-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            outline: none;
+            word-break: break-word;
+        }
+        .note-card-title:empty::before {
+            content: '标题（点击编辑）';
+            color: #aaa;
+        }
+
+        .note-card-body {
+            flex: 1;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            opacity: 0.85;
+            outline: none;
+            word-break: break-word;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .note-card-body:empty::before {
+            content: '写点什么...';
+            color: #bbb;
+        }
+
+        .note-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        .note-color-dots {
+            display: flex;
+            gap: 5px;
+        }
+        .note-color-dot {
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.15s;
+        }
+        .note-color-dot:hover { transform: scale(1.2); }
+        .note-color-dot.active { border-color: rgba(0,0,0,0.3); box-shadow: 0 0 0 2px rgba(0,0,0,0.1); }
+        .note-color-dot.dot-yellow { background: #fef08a; }
+        .note-color-dot.dot-green { background: #86efac; }
+        .note-color-dot.dot-blue { background: #93c5fd; }
+        .note-color-dot.dot-pink { background: #f9a8d4; }
+        .note-color-dot.dot-purple { background: #c4b5fd; }
+        .note-color-dot.dot-orange { background: #fdba74; }
+
+        .note-tag-input {
+            font-size: 0.72rem;
+            border: none;
+            background: rgba(0,0,0,0.04);
+            padding: 3px 8px;
+            border-radius: 4px;
+            width: 80px;
+            outline: none;
+            font-family: inherit;
+            color: var(--text-secondary);
+        }
+        .note-tag-input:focus { background: rgba(0,0,0,0.08); }
+
+        .note-format-bar {
+            display: flex; align-items: center; gap: 4px;
+            padding: 6px 0; margin-bottom: 4px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            flex-wrap: wrap;
+        }
+        .note-format-bar select, .note-format-bar button {
+            font-size: 0.72rem; font-family: inherit;
+            padding: 3px 6px; border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.6);
+            cursor: pointer; color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+        .note-format-bar select:hover, .note-format-bar button:hover {
+            background: rgba(0,0,0,0.06); color: var(--text-primary);
+        }
+        .note-format-bar button.active {
+            background: rgba(79,172,254,0.15); color: var(--accent);
+            border-color: var(--accent);
+        }
+        .note-font-select { min-width: 80px; }
+        .note-size-select { min-width: 52px; }
+
+        .notes-empty {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-secondary);
+        }
+        .notes-empty i { font-size: 56px; display: block; margin-bottom: 16px; color: #cbd5e1; }
+        .notes-empty p { font-size: 1rem; margin-bottom: 20px; }
+
+        /* ========== 模块2：凭证速查 ========== */
+        .vault-locked, .vault-unlocked { max-width: 700px; margin: 0 auto; }
+
+        .vault-locked {
+            text-align: center;
+            padding: 80px 20px;
+        }
+        .vault-locked .vault-icon {
+            width: 72px; height: 72px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(99,102,241,0.25);
+        }
+        .vault-locked .vault-icon i { font-size: 36px; color: white; }
+        .vault-locked h3 { font-size: 1.2rem; margin-bottom: 8px; }
+        .vault-locked p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 24px; }
+
+        .vault-password-group {
+            display: flex;
+            gap: 10px;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+        .vault-password-group input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .vault-password-group input:focus { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.1); }
+        .vault-password-group button {
+            padding: 10px 20px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .vault-password-group button:hover { background: #5558e6; }
+
+        .vault-setup-hint {
+            margin-top: 16px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .vault-setup-hint a { color: #6366f1; cursor: pointer; text-decoration: underline; }
+
+        .vault-error {
+            color: var(--danger);
+            font-size: 0.82rem;
+            margin-top: 10px;
+        }
+
+        /* 解锁后的凭证列表 */
+        .vault-unlocked-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .vault-unlocked-header h3 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .vault-unlocked-header h3 i { color: #6366f1; }
+        .vault-header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .vault-header-actions .vault-timer {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            min-width: 80px;
+        }
+        .vault-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.83rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+            color: var(--text-primary);
+        }
+        .vault-btn:hover { background: #f8fafc; }
+        .vault-btn.primary {
+            background: #6366f1;
+            color: white;
+            border-color: #6366f1;
+        }
+        .vault-btn.primary:hover { background: #5558e6; }
+        .vault-btn.danger { color: var(--danger); }
+        .vault-btn.danger:hover { background: rgba(239,68,68,0.06); }
+
+        .credential-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .credential-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.2s;
+            animation: cardFadeIn 0.3s ease-out backwards;
+        }
+        .credential-card:hover { box-shadow: var(--shadow-hover); border-color: var(--border-hover); }
+
+        .credential-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .credential-card-header .cred-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .credential-card-header .cred-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .credential-card-header .cred-actions button {
+            width: 28px; height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: rgba(0,0,0,0.04);
+            cursor: pointer;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.15s;
+        }
+        .credential-card-header .cred-actions button:hover { background: rgba(0,0,0,0.1); }
+        .credential-card-header .cred-actions .cred-delete:hover { background: rgba(239,68,68,0.12); color: var(--danger); }
+
+        .credential-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 16px;
+        }
+        .credential-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .credential-field.full { grid-column: 1 / -1; }
+        .credential-field label {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .credential-field .field-value {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+        .credential-field .field-value .pwd-hidden {
+            color: var(--text-secondary);
+            letter-spacing: 3px;
+        }
+        .credential-field .field-value button {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 15px;
+            padding: 2px;
+            transition: color 0.15s;
+        }
+        .credential-field .field-value button:hover { color: var(--accent); }
+        .credential-field .field-value .copy-btn { margin-left: auto; }
+        .credential-field .field-value .copy-btn.copied { color: var(--success); }
+
+        .credential-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        .credential-empty i { font-size: 48px; display: block; margin-bottom: 12px; color: #cbd5e1; }
+
+        /* 凭证弹窗 */
+        .vault-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.15s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .vault-modal {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            width: 460px;
+            max-width: 92vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .vault-modal h3 { font-size: 1.1rem; margin-bottom: 20px; }
+        .vault-modal .form-group { margin-bottom: 16px; }
+        .vault-modal label { display: block; font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .vault-modal input, .vault-modal textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .vault-modal textarea { resize: vertical; min-height: 60px; }
+        .vault-modal input:focus, .vault-modal textarea:focus { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.1); }
+        .vault-modal .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+        .vault-modal .modal-actions button {
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+        }
+        .vault-modal .btn-cancel { background: white; border: 1px solid var(--border); color: var(--text-secondary); }
+        .vault-modal .btn-cancel:hover { background: #f1f5f9; }
+        .vault-modal .btn-confirm { background: #6366f1; border: none; color: white; }
+        .vault-modal .btn-confirm:hover { background: #5558e6; }
+
+        /* 设置主密码弹窗 */
+        .vault-setup-modal .vault-modal { width: 400px; }
+        .vault-setup-modal .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 6px;
+            transition: all 0.3s;
+        }
+        .vault-setup-modal .strength-weak { width: 30%; background: #ef4444; }
+        .vault-setup-modal .strength-medium { width: 60%; background: #f59e0b; }
+        .vault-setup-modal .strength-strong { width: 100%; background: #22c55e; }
+
+        /* ========== 模块4：日报/周报管理 ========== */
+        .weekly-layout { display: flex; gap: 16px; height: 100%; overflow: hidden; }
+        .weekly-sidebar {
+            width: 280px; flex-shrink: 0;
+            background: white; border-radius: 12px;
+            border: 1px solid var(--border); padding: 14px;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .sidebar-type-tabs {
+            display: flex; gap: 0; margin-bottom: 12px;
+            border-radius: 8px; overflow: hidden;
+            border: 1px solid var(--border); flex-shrink: 0;
+        }
+        .sidebar-type-tab {
+            flex: 1; padding: 8px 0; text-align: center; cursor: pointer;
+            font-size: 0.82rem; font-weight: 500; border: none;
+            background: white; color: var(--text-secondary);
+            font-family: inherit; transition: all 0.15s;
+        }
+        .sidebar-type-tab.active {
+            background: var(--accent); color: white;
+        }
+        .sidebar-type-tab:hover:not(.active) { background: rgba(79,172,254,0.06); }
+        .daily-picker {
+            display: flex; align-items: center; gap: 6px;
+            margin-bottom: 10px; justify-content: center;
+        }
+        .daily-picker button {
+            width: 30px; height: 30px; border-radius: 6px;
+            border: 1px solid var(--border); background: white;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: var(--text-secondary);
+            transition: all 0.15s; flex-shrink: 0;
+        }
+        .daily-picker button:hover { background: #f1f5f9; color: var(--accent); }
+        .daily-date-label {
+            font-weight: 600; font-size: 0.85rem;
+            min-width: 120px; text-align: center;
+        }
+        .daily-list {
+            flex: 1; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 6px;
+            min-height: 0;
+        }
+        .daily-list-item {
+            padding: 8px 10px; border-radius: 8px;
+            cursor: pointer; border: 1px solid transparent;
+            transition: all 0.15s; display: flex;
+            align-items: center; justify-content: space-between;
+            font-size: 0.82rem;
+        }
+        .daily-list-item:hover { background: rgba(79,172,254,0.04); }
+        .daily-list-item.active {
+            background: rgba(79,172,254,0.08);
+            border-color: var(--accent); font-weight: 600;
+        }
+        .daily-list-item .ri-delete-bin-line {
+            opacity: 0; transition: opacity 0.15s; color: var(--text-secondary);
+            cursor: pointer; font-size: 13px;
+        }
+        .daily-list-item:hover .ri-delete-bin-line { opacity: 1; }
+        .daily-list-item .ri-delete-bin-line:hover { color: var(--danger); }
+        .weekly-week-picker {
+            display: flex; align-items: center; gap: 6px;
+            margin-bottom: 10px; justify-content: center;
+        }
+        .weekly-week-picker button {
+            width: 30px; height: 30px; border-radius: 6px;
+            border: 1px solid var(--border); background: white;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+        .weekly-week-picker button:hover { background: #f1f5f9; color: var(--accent); }
+        .weekly-week-label {
+            font-weight: 600; font-size: 0.85rem;
+            min-width: 140px; text-align: center;
+        }
+        .btn-primary-daily {
+            background: var(--accent); color: white;
+            width: 100%; margin-bottom: 10px; padding: 9px;
+            border-radius: 8px; border: none;
+            cursor: pointer; font-family: inherit;
+            font-size: 0.82rem; font-weight: 500;
+            display: flex; align-items: center;
+            justify-content: center; gap: 6px;
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .btn-primary-daily:hover { background: #3d9be0; }
+        .weekly-report-list {
+            flex: 1; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 6px;
+            min-height: 0;
+        }
+        .weekly-report-item {
+            padding: 8px 10px; border-radius: 8px;
+            cursor: pointer; border: 1px solid transparent;
+            transition: all 0.15s; display: flex;
+            align-items: center; justify-content: space-between;
+            font-size: 0.82rem;
+        }
+        .weekly-report-item:hover { background: rgba(79,172,254,0.04); }
+        .weekly-report-item.active {
+            background: rgba(79,172,254,0.08);
+            border-color: var(--accent); font-weight: 600;
+        }
+        .weekly-report-item .ri-delete-bin-line {
+            opacity: 0; transition: opacity 0.15s; color: var(--text-secondary);
+            cursor: pointer; font-size: 13px;
+        }
+        .weekly-report-item:hover .ri-delete-bin-line { opacity: 1; }
+        .weekly-report-item .ri-delete-bin-line:hover { color: var(--danger); }
+        .sidebar-divider {
+            height: 1px; background: var(--border); margin: 10px 0; flex-shrink: 0;
+        }
+        .weekly-sidebar-footer { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+        .weekly-sidebar-footer button {
+            width: 100%; padding: 9px;
+            border-radius: 8px; border: 1px solid var(--accent);
+            background: white; color: var(--accent);
+            cursor: pointer; font-family: inherit;
+            font-size: 0.82rem; font-weight: 500;
+            display: flex; align-items: center; justify-content: center;
+            gap: 6px; transition: all 0.2s;
+        }
+        .weekly-sidebar-footer button:hover { background: var(--accent); color: white; }
+        .weekly-sidebar-footer .btn-primary-weekly {
+            background: var(--accent); color: white;
+        }
+        .weekly-sidebar-footer .btn-primary-weekly:hover { background: #3d9be0; }
+        .weekly-sidebar-footer .btn-generate-weekly {
+            border-color: #6366f1; color: #6366f1;
+        }
+        .weekly-sidebar-footer .btn-generate-weekly:hover {
+            background: #6366f1; color: white;
+        }
+        .weekly-editor {
+            flex: 1; background: white; border-radius: 12px;
+            border: 1px solid var(--border); padding: 20px;
+            display: flex; flex-direction: column;
+            overflow: hidden; min-width: 0;
+        }
+        .weekly-editor-empty {
+            flex: 1; display: flex; align-items: center;
+            justify-content: center; color: var(--text-secondary);
+            flex-direction: column; gap: 12px;
+        }
+        .weekly-editor-empty i { font-size: 48px; color: #cbd5e1; }
+        .weekly-editor-form { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+        .weekly-editor-form .weekly-form-title {
+            font-size: 1.05rem; font-weight: 600; margin-bottom: 12px;
+            padding-bottom: 10px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+        }
+        .weekly-form-sections { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+        .weekly-section {
+            border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px; background: #fafbfc;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .weekly-section-header {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 8px; flex-shrink: 0;
+        }
+        .weekly-section-header .section-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+        .weekly-section-header .section-dot.dot-done { background: #22c55e; }
+        .weekly-section-header .section-dot.dot-progress { background: #f59e0b; }
+        .weekly-section-header .section-dot.dot-plan { background: #4facfe; }
+        .weekly-section-header .section-dot.dot-issue { background: #ef4444; }
+        .weekly-section-header span {
+            font-weight: 600; font-size: 0.85rem;
+        }
+        .weekly-section textarea {
+            width: 100%; border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px 12px;
+            font-size: 0.85rem; font-family: inherit;
+            color: var(--text-primary); resize: none;
+            flex: 1; min-height: 80px; outline: none;
+            transition: all 0.2s; background: white;
+            line-height: 1.6;
+        }
+        .weekly-section textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,172,254,0.1); }
+        .weekly-form-actions {
+            display: flex; gap: 10px; justify-content: flex-end;
+            padding-top: 12px; border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .weekly-form-actions button {
+            padding: 8px 18px; border-radius: 8px;
+            font-size: 0.84rem; font-family: inherit;
+            cursor: pointer; font-weight: 500; transition: all 0.2s;
+        }
+        .weekly-btn-save {
+            background: var(--accent); color: white;
+            border: 1px solid var(--accent);
+        }
+        .weekly-btn-save:hover { background: #3d9be0; }
+        .weekly-btn-secondary {
+            background: white; color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .weekly-btn-secondary:hover { background: #f1f5f9; }
+        .weekly-btn-export {
+            background: white; color: #6366f1;
+            border: 1px solid #6366f1;
+        }
+        .weekly-btn-export:hover { background: rgba(99,102,241,0.06); }
+
+        /* 导出预览弹窗 */
+        .export-preview-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+            z-index: 300; display: flex; align-items: center;
+            justify-content: center; animation: fadeIn 0.15s;
+        }
+        .export-preview-content {
+            background: white; border-radius: 14px;
+            padding: 28px; width: 700px; max-width: 92vw;
+            max-height: 85vh; overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .export-preview-content h3 {
+            font-size: 1.1rem; margin-bottom: 8px;
+        }
+        .export-preview-content .export-meta {
+            font-size: 0.82rem; color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .export-preview-body {
+            background: #f8fafc; border: 1px solid var(--border);
+            border-radius: 10px; padding: 20px;
+            font-size: 0.88rem; line-height: 1.8;
+            white-space: pre-wrap; max-height: 400px;
+            overflow-y: auto; margin-bottom: 16px;
+        }
+        .export-preview-actions {
+            display: flex; gap: 10px; justify-content: flex-end;
+        }
+        .export-preview-actions button {
+            padding: 9px 20px; border-radius: 8px;
+            font-size: 0.85rem; font-family: inherit;
+            cursor: pointer; font-weight: 500; transition: all 0.2s;
+        }
+
+        /* ========== 模块5：日程 ========== */
+        .calendar-layout { display: flex; gap: 16px; height: 100%; width: 100%; }
+        .calendar-main {
+            flex: 3; background: white; border-radius: 12px;
+            border: 1px solid var(--border); padding: 14px 16px;
+            display: flex; flex-direction: column;
+            overflow: hidden; min-width: 0;
+        }
+        .calendar-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 8px; flex-shrink: 0;
+        }
+        .calendar-header .cal-month-label {
+            font-size: 1.05rem; font-weight: 700;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .calendar-header .cal-nav-btns {
+            display: flex; gap: 6px;
+        }
+        .calendar-header .cal-nav-btns button {
+            width: 32px; height: 32px; border-radius: 8px;
+            border: 1px solid var(--border); background: white;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; transition: all 0.15s;
+            color: var(--text-secondary);
+        }
+        .calendar-header .cal-nav-btns button:hover { background: #f1f5f9; color: var(--accent); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; flex: 1; }
+        .calendar-grid-body { display: contents; }
+        .calendar-day-header {
+            text-align: center; font-size: 0.75rem; font-weight: 600;
+            color: var(--text-secondary); padding: 4px 0;
+        }
+        .calendar-day-header.weekend { color: #ef4444; }
+        .calendar-day {
+            border-radius: 6px; padding: 2px;
+            cursor: pointer; border: 1px solid transparent;
+            transition: all 0.15s; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            background: #fafbfc; position: relative;
+            overflow: hidden;
+        }
+        .calendar-day:hover { background: rgba(79,172,254,0.06); border-color: rgba(79,172,254,0.2); }
+        .calendar-day.other-month { opacity: 0.35; }
+        .calendar-day.today { border-color: var(--accent); background: rgba(79,172,254,0.08); }
+        .calendar-day .day-num {
+            font-size: 0.85rem; font-weight: 500;
+            width: 28px; height: 28px; display: flex;
+            align-items: center; justify-content: center;
+            border-radius: 50%;
+        }
+        .calendar-day.today .day-num {
+            background: var(--accent); color: white; font-weight: 700;
+        }
+        .calendar-day .day-dots {
+            display: flex; gap: 2px; flex-wrap: wrap;
+            justify-content: center; margin-top: 2px;
+        }
+        .calendar-day .day-dot {
+            width: 5px; height: 5px; border-radius: 50%;
+        }
+        .calendar-day .day-dot.event { background: #4facfe; }
+        .calendar-day .day-dot.daily { background: #f59e0b; }
+        .calendar-day .day-dot.report { background: #22c55e; }
+
+        .calendar-sidebar {
+            flex: 1; background: white;
+            border-radius: 12px; border: 1px solid var(--border);
+            padding: 14px 16px; display: flex; flex-direction: column;
+            overflow: hidden; max-height: 100%; min-width: 280px;
+        }
+        .calendar-sidebar h4 {
+            font-size: 0.95rem; font-weight: 600; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 6px;
+            flex-shrink: 0;
+        }
+        .calendar-sidebar h4 i { color: var(--accent); }
+        .event-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .event-card {
+            padding: 12px; border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #fafbfc; transition: all 0.15s;
+            cursor: default;
+        }
+        .event-card:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .event-card-header {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .event-card-header .event-title {
+            font-weight: 600; font-size: 0.88rem;
+        }
+        .event-card-header .event-actions {
+            display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s;
+        }
+        .event-card:hover .event-actions { opacity: 1; }
+        .event-card-header .event-actions button {
+            width: 24px; height: 24px; border-radius: 4px;
+            border: none; background: rgba(0,0,0,0.04);
+            cursor: pointer; color: var(--text-secondary);
+            font-size: 12px; display: flex; align-items: center;
+            justify-content: center; transition: all 0.15s;
+        }
+        .event-card-header .event-actions button:hover { background: rgba(0,0,0,0.1); }
+        .event-card-header .event-actions .event-delete:hover { background: rgba(239,68,68,0.12); color: var(--danger); }
+        .event-card .event-time {
+            font-size: 0.75rem; color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .event-card .event-desc {
+            font-size: 0.8rem; color: var(--text-secondary);
+            opacity: 0.8; word-break: break-word;
+        }
+        .event-card .event-tag {
+            display: inline-block; font-size: 0.65rem;
+            padding: 2px 8px; border-radius: 4px;
+            margin-top: 6px; font-weight: 500;
+        }
+        .event-card .event-tag.meeting { background: rgba(99,102,241,0.1); color: #6366f1; }
+        .event-card .event-tag.task { background: rgba(34,197,94,0.1); color: #22c55e; }
+        .event-card .event-tag.other { background: rgba(251,191,36,0.1); color: #f59e0b; }
+
+        .calendar-sidebar-footer {
+            padding-top: 12px; border-top: 1px solid var(--border);
+            margin-top: 8px;
+        }
+        .calendar-sidebar-footer button {
+            width: 100%; padding: 10px; border-radius: 8px;
+            border: 1px solid var(--accent); background: var(--accent);
+            color: white; cursor: pointer; font-family: inherit;
+            font-size: 0.85rem; font-weight: 500;
+            display: flex; align-items: center; justify-content: center;
+            gap: 6px; transition: all 0.2s;
+        }
+        .calendar-sidebar-footer button:hover { background: #3d9be0; }
+
+        .event-empty {
+            flex: 1; display: flex; align-items: center;
+            justify-content: center; color: var(--text-secondary);
+            flex-direction: column; gap: 8px; font-size: 0.85rem;
+        }
+        .event-empty i { font-size: 40px; color: #cbd5e1; }
+
+        /* 日程弹窗 */
+        .event-modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+            z-index: 300; display: flex; align-items: center;
+            justify-content: center; animation: fadeIn 0.15s;
+        }
+        .event-modal {
+            background: white; border-radius: 14px; padding: 28px;
+            width: 440px; max-width: 92vw; max-height: 85vh;
+            overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .event-modal h3 { font-size: 1.05rem; margin-bottom: 18px; }
+        .event-modal .form-group { margin-bottom: 14px; }
+        .event-modal label {
+            display: block; font-size: 0.82rem;
+            color: var(--text-secondary); margin-bottom: 5px;
+        }
+        .event-modal input, .event-modal textarea, .event-modal select {
+            width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 0.85rem; font-family: inherit;
+            color: var(--text-primary); outline: none; transition: all 0.2s;
+        }
+        .event-modal textarea { resize: vertical; min-height: 60px; }
+        .event-modal input:focus, .event-modal textarea:focus, .event-modal select:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,172,254,0.1);
+        }
+        .event-modal .modal-actions {
+            display: flex; justify-content: flex-end; gap: 10px;
+            margin-top: 20px;
+        }
+        .event-modal .modal-actions button {
+            padding: 8px 20px; border-radius: 8px;
+            font-size: 0.85rem; font-family: inherit;
+            cursor: pointer; font-weight: 500; transition: all 0.2s;
+        }
+        .event-modal .btn-cancel { background: white; border: 1px solid var(--border); color: var(--text-secondary); }
+        .event-modal .btn-cancel:hover { background: #f1f5f9; }
+        .event-modal .btn-confirm { background: var(--accent); border: none; color: white; }
+        .event-modal .btn-confirm:hover { background: #3d9be0; }
+
+        /* 响应式调整 */
+        @media (max-width: 900px) {
+            .main-content { height: auto; padding: 12px 8px; max-width: none; }
+            .weekly-layout { flex-direction: column; height: auto; }
+            .weekly-sidebar { width: 100%; max-height: 350px; overflow-y: auto; }
+            .weekly-editor { min-height: 500px; }
+            #tab-calendar { height: auto; }
+            .calendar-layout { flex-direction: column; height: auto; }
+            .calendar-main { flex: none; min-height: 420px; }
+            .calendar-sidebar { width: 100%; min-width: 0; max-height: 400px; overflow-y: auto; }
+        }
+
+        /* ========== Footer ========== */
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 14px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 8px;
+        }
+        .footer i.heart { color: #ef4444; }
+        .friend-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: color 0.2s;
+        }
+        .friend-link:hover { color: var(--accent); }
+        .friend-links-divider { color: var(--border); }
+
+        /* ========== Toast ========== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-primary);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- ========== Tab 导航栏 ========== -->
+    <nav class="tab-bar">
+        <div class="tab-brand">
+            <div class="tab-brand-icon"><i class="ri-compass-3-fill"></i></div>
+            <span>个人工作台</span>
+        </div>
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="nav">
+                <i class="ri-links-line"></i> 快捷入口
+            </button>
+            <button class="tab-btn" data-tab="vault">
+                <i class="ri-lock-password-line"></i> 凭证速查
+            </button>
+            <button class="tab-btn" data-tab="notes">
+                <i class="ri-sticky-note-line"></i> 便签
+            </button>
+            <button class="tab-btn" data-tab="weekly">
+                <i class="ri-file-text-line"></i> 日报/周报
+            </button>
+            <button class="tab-btn" data-tab="calendar">
+                <i class="ri-calendar-line"></i> 日程
+            </button>
+        </div>
+        <div class="tab-actions">
+            <span class="backup-indicator" id="backupIndicator" title="IndexedDB 双重备份已启用">🛡️</span>
+            <button class="tab-action-btn export-btn" title="导出所有数据备份" onclick="exportAllData()">
+                <i class="ri-download-2-line"></i>
+            </button>
+            <button class="tab-action-btn import-btn" title="从文件导入数据" onclick="document.getElementById('importFile').click()">
+                <i class="ri-upload-2-line"></i>
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
+            <a href="settings.html" class="tab-settings-btn" title="快捷入口设置">
+                <i class="ri-settings-3-line"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- ========== 内容区 ========== -->
+    <div class="main-content">
+
+        <!-- 模块1：快捷入口 -->
+        <div class="tab-panel active" id="tab-nav">
+            <div class="nav-grid" id="navGrid"></div>
+        </div>
+
+        <!-- 模块2：凭证速查 -->
+        <div class="tab-panel" id="tab-vault">
+            <!-- 锁定状态 -->
+            <div class="vault-locked" id="vaultLocked">
+                <div class="vault-icon"><i class="ri-lock-password-line"></i></div>
+                <h3>凭证速查</h3>
+                <p id="vaultLockedDesc">输入主密码解锁，查看各系统账号密码</p>
+                <div class="vault-password-group">
+                    <input type="password" id="vaultPasswordInput" placeholder="输入主密码" onkeydown="if(event.key==='Enter')unlockVault()">
+                    <button onclick="unlockVault()"><i class="ri-key-2-line"></i> 解锁</button>
+                </div>
+                <div class="vault-error" id="vaultError"></div>
+                <div class="vault-setup-hint" id="vaultSetupHint">
+                    <a onclick="showSetupModal()">首次使用？设置主密码</a>
+                </div>
+            </div>
+            <!-- 解锁状态 -->
+            <div class="vault-unlocked" id="vaultUnlocked" style="display:none;">
+                <div class="vault-unlocked-header">
+                    <h3><i class="ri-shield-keyhole-line"></i> 凭证列表</h3>
+                    <div class="vault-header-actions">
+                        <span class="vault-timer" id="vaultTimer"></span>
+                        <button class="vault-btn primary" onclick="showCredentialModal()">
+                            <i class="ri-add-line"></i> 新增凭证
+                        </button>
+                        <button class="vault-btn" onclick="lockVault()">
+                            <i class="ri-lock-line"></i> 锁定
+                        </button>
+                        <button class="vault-btn danger" onclick="changeMasterPassword()">
+                            <i class="ri-key-2-line"></i> 改密
+                        </button>
+                    </div>
+                </div>
+                <div class="credential-list" id="credentialList"></div>
+                <div class="credential-empty" id="credentialEmpty" style="display:none;">
+                    <i class="ri-shield-keyhole-line"></i>
+                    <p>还没有凭证，点击「新增凭证」添加</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块3：便签墙 -->
+        <div class="tab-panel" id="tab-notes">
+            <div class="notes-toolbar">
+                <button class="btn-primary" onclick="addNote()">
+                    <i class="ri-add-line"></i> 新建便签
+                </button>
+                <input type="text" class="notes-search" placeholder="搜索便签..." oninput="filterNotes(this.value)">
+                <button onclick="clearNoteFilter()" title="清除筛选">
+                    <i class="ri-filter-off-line"></i> 清除
+                </button>
+            </div>
+            <div class="notes-grid" id="notesGrid"></div>
+            <div class="notes-empty" id="notesEmpty" style="display:none;">
+                <i class="ri-sticky-note-line"></i>
+                <p>还没有便签，点击上方按钮创建</p>
+            </div>
+        </div>
+
+        <!-- 模块4：日报/周报管理 -->
+        <div class="tab-panel" id="tab-weekly">
+            <div class="weekly-layout">
+                <div class="weekly-sidebar">
+                    <div class="sidebar-type-tabs">
+                        <button class="sidebar-type-tab active" data-type="daily" onclick="switchReportType('daily')">日报</button>
+                        <button class="sidebar-type-tab" data-type="weekly" onclick="switchReportType('weekly')">周报</button>
+                    </div>
+                    <!-- 日报区 -->
+                    <div class="daily-section" id="dailySection">
+                        <div class="daily-picker">
+                            <button onclick="changeDay(-1)" title="前一天"><i class="ri-arrow-left-s-line"></i></button>
+                            <span class="daily-date-label" id="dailyDateLabel"></span>
+                            <button onclick="changeDay(1)" title="后一天"><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                        <button class="btn-primary-daily" onclick="createDailyReport()">
+                            <i class="ri-add-line"></i> 今日日报
+                        </button>
+                        <div class="daily-list" id="dailyList"></div>
+                    </div>
+                    <!-- 周报区 -->
+                    <div class="weekly-section-sidebar" id="weeklySectionSidebar" style="display:none;">
+                        <div class="weekly-week-picker">
+                            <button onclick="changeWeek(-1)" title="上一周"><i class="ri-arrow-left-s-line"></i></button>
+                            <span class="weekly-week-label" id="weeklyWeekLabel"></span>
+                            <button onclick="changeWeek(1)" title="下一周"><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                        <div class="weekly-report-list" id="weeklyReportList"></div>
+                        <div class="weekly-sidebar-footer">
+                            <button class="btn-primary-weekly" onclick="createWeeklyReport()">
+                                <i class="ri-add-line"></i> 本周周报
+                            </button>
+                            <button class="btn-generate-weekly" onclick="generateWeeklyFromDailies()">
+                                <i class="ri-magic-line"></i> 从日报生成周报
+                            </button>
+                            <button onclick="generateMonthlyReport()">
+                                <i class="ri-file-chart-line"></i> 生成月报
+                            </button>
+                            <button onclick="generateQuarterlyReport()">
+                                <i class="ri-file-chart-2-line"></i> 生成季报
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="weekly-editor" id="weeklyEditor">
+                    <div class="weekly-editor-empty">
+                        <i class="ri-file-text-line"></i>
+                        <p>选择一条日报或周报开始编辑</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块5：日程 -->
+        <div class="tab-panel" id="tab-calendar">
+            <div class="calendar-layout">
+                <div class="calendar-main">
+                    <div class="calendar-header">
+                        <div class="cal-month-label">
+                            <span id="calMonthLabel"></span>
+                            <span style="font-size:0.78rem;font-weight:400;color:var(--text-secondary);" id="calYearLabel"></span>
+                        </div>
+                        <div class="cal-nav-btns">
+                            <button onclick="changeCalendarMonth(-1)" title="上个月"><i class="ri-arrow-left-s-line"></i></button>
+                            <button onclick="goToToday()" title="今天" style="width:auto;padding:0 10px;font-size:0.78rem;">今天</button>
+                            <button onclick="changeCalendarMonth(1)" title="下个月"><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </div>
+                <div class="calendar-sidebar">
+                    <h4><i class="ri-calendar-event-line"></i> <span id="eventSidebarTitle">日程列表</span></h4>
+                    <div class="event-list" id="eventList"></div>
+                    <div class="event-empty" id="eventEmpty">
+                        <i class="ri-calendar-line"></i>
+                        <p>点击日期添加日程</p>
+                    </div>
+                    <div class="calendar-sidebar-footer">
+                        <button onclick="openEventModal()">
+                            <i class="ri-add-line"></i> 添加日程
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Made with <i class="ri-heart-fill heart"></i> for 工作效率</p>
+        <span class="friend-links-divider">|</span>
+        <a href="https://www.baidu.com/" target="_blank" class="friend-link">百度</a>
+        <span class="friend-links-divider">|</span>
+        <a href="https://account.aliyun.com/login/login.htm?oauth_callback=https%3A%2F%2Fhome.console.aliyun.com%2Fhome%2Fdashboard%2FProductAndService&clearRedirectCookie=1&lang=zh" target="_blank" class="friend-link">阿里云</a>
+        <span class="friend-links-divider">|</span>
+        <a href="https://gitee.com/liuweikang_86/MySpace" target="_blank" class="friend-link">Gitee</a>
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 凭证速查弹窗：新增/编辑 -->
+    <div class="vault-modal-overlay" id="credentialModal" style="display:none;">
+        <div class="vault-modal">
+            <h3 id="credModalTitle">新增凭证</h3>
+            <div class="form-group">
+                <label>标题</label>
+                <input type="text" id="credTitle" placeholder="例如：集团OA测试账号">
+            </div>
+            <div class="form-group">
+                <label>账号</label>
+                <input type="text" id="credUsername" placeholder="用户名/手机号/邮箱">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="text" id="credPassword" placeholder="密码">
+            </div>
+            <div class="form-group">
+                <label>网址</label>
+                <input type="text" id="credUrl" placeholder="相关网址（可选）">
+            </div>
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="credNote" placeholder="备注信息（可选）"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeCredentialModal()">取消</button>
+                <button class="btn-confirm" onclick="saveCredential()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 凭证速查弹窗：设置/修改主密码 -->
+    <div class="vault-modal-overlay vault-setup-modal" id="setupModal" style="display:none;">
+        <div class="vault-modal">
+            <h3 id="setupModalTitle">设置主密码</h3>
+            <div class="form-group">
+                <label>主密码</label>
+                <input type="password" id="setupPassword" placeholder="输入主密码" oninput="checkPasswordStrength()">
+                <div class="strength-bar strength-weak" id="strengthBar" style="width:0%"></div>
+                <span style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;display:inline-block" id="strengthText"></span>
+            </div>
+            <div class="form-group">
+                <label>确认密码</label>
+                <input type="password" id="setupPasswordConfirm" placeholder="再次输入主密码">
+            </div>
+            <div class="vault-error" id="setupError"></div>
+            <p style="font-size:0.75rem;color:var(--danger);margin-bottom:8px;">⚠️ 请牢记主密码，遗忘后凭证数据无法恢复！</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeSetupModal()">取消</button>
+                <button class="btn-confirm" onclick="confirmSetup()">确认设置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 凭证速查弹窗：修改主密码 -->
+    <div class="vault-modal-overlay vault-setup-modal" id="changePwdModal" style="display:none;">
+        <div class="vault-modal">
+            <h3>修改主密码</h3>
+            <div class="form-group">
+                <label>当前主密码</label>
+                <input type="password" id="changeOldPassword" placeholder="输入当前密码">
+            </div>
+            <div class="form-group">
+                <label>新主密码</label>
+                <input type="password" id="changeNewPassword" placeholder="输入新密码" oninput="checkChangeStrength()">
+                <div class="strength-bar strength-weak" id="changeStrengthBar" style="width:0%"></div>
+            </div>
+            <div class="form-group">
+                <label>确认新密码</label>
+                <input type="password" id="changeNewPasswordConfirm" placeholder="再次输入新密码">
+            </div>
+            <div class="vault-error" id="changePwdError"></div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeChangePwdModal()">取消</button>
+                <button class="btn-confirm" onclick="confirmChangePwd()">确认修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 日程弹窗 -->
+    <div class="event-modal-overlay" id="eventModal" style="display:none;">
+        <div class="event-modal">
+            <h3 id="eventModalTitle">添加日程</h3>
+            <div class="form-group">
+                <label>标题</label>
+                <input type="text" id="eventTitle" placeholder="日程标题">
+            </div>
+            <div class="form-group">
+                <label>日期</label>
+                <input type="date" id="eventDate">
+            </div>
+            <div class="form-group">
+                <label>时间（可选）</label>
+                <input type="time" id="eventTime">
+            </div>
+            <div class="form-group">
+                <label>类型</label>
+                <select id="eventType">
+                    <option value="meeting">会议</option>
+                    <option value="task">任务</option>
+                    <option value="other">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>描述（可选）</label>
+                <textarea id="eventDesc" placeholder="日程描述"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeEventModal()">取消</button>
+                <button class="btn-confirm" onclick="saveEvent()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出预览弹窗 -->
+    <div class="export-preview-modal" id="exportPreviewModal" style="display:none;">
+        <div class="export-preview-content">
+            <h3 id="exportPreviewTitle">导出预览</h3>
+            <div class="export-meta" id="exportPreviewMeta"></div>
+            <div class="export-preview-body" id="exportPreviewBody"></div>
+            <div class="export-preview-actions">
+                <button class="btn-cancel" onclick="closeExportPreview()">关闭</button>
+                <button class="btn-confirm" onclick="downloadExport()">下载 Word 文件</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== IndexedDB 双重存储（防止清除缓存丢失数据） ====================
+        const DB_NAME = 'WorkbenchBackup';
+        const DB_VERSION = 1;
+        let idbReady = false;
+        let idbDB = null;
+
+        const IDB_KEYS = [
+            'nav-data', 'nav-order', 'notes-data',
+            'daily-reports', 'weekly-reports', 'calendar-events',
+            'vault-data', 'vault-hash', 'vault-salt'
+        ];
+
+        function openIDB() {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) { console.warn('IndexedDB 不可用'); resolve(null); return; }
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = function(e) {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('storage')) {
+                        db.createObjectStore('storage');
+                    }
+                };
+                req.onsuccess = function(e) {
+                    idbDB = e.target.result;
+                    idbReady = true;
+                    resolve(idbDB);
+                };
+                req.onerror = function() {
+                    console.warn('IndexedDB 打开失败，仅使用 localStorage');
+                    resolve(null);
+                };
+            });
+        }
+
+        function saveToIDB(key, value) {
+            if (!idbReady || !idbDB) return;
+            try {
+                const tx = idbDB.transaction('storage', 'readwrite');
+                const store = tx.objectStore('storage');
+                store.put(value, key);
+            } catch(e) { /* 静默失败 */ }
+        }
+
+        function getFromIDB(key) {
+            return new Promise(function(resolve) {
+                if (!idbReady || !idbDB) { resolve(null); return; }
+                try {
+                    const tx = idbDB.transaction('storage', 'readonly');
+                    const store = tx.objectStore('storage');
+                    const req = store.get(key);
+                    req.onsuccess = function() { resolve(req.result || null); };
+                    req.onerror = function() { resolve(null); };
+                } catch(e) { resolve(null); }
+            });
+        }
+
+        // 重写 localStorage.setItem，同步写入 IndexedDB
+        const _origSetItem = localStorage.setItem.bind(localStorage);
+        const _origRemoveItem = localStorage.removeItem.bind(localStorage);
+        localStorage.setItem = function(key, value) {
+            _origSetItem(key, value);
+            if (IDB_KEYS.includes(key)) saveToIDB(key, value);
+        };
+        localStorage.removeItem = function(key) {
+            _origRemoveItem(key);
+            if (IDB_KEYS.includes(key) && idbReady && idbDB) {
+                try { const tx = idbDB.transaction('storage', 'readwrite'); tx.objectStore('storage').delete(key); } catch(e) {}
+            }
+        };
+
+        // 启动时从 IndexedDB 恢复数据
+        async function restoreFromIDBIfNeeded() {
+            // 如果 localStorage 已有关键数据，不恢复
+            const hasLocal = IDB_KEYS.some(function(k) { return localStorage.getItem(k) !== null; });
+            if (hasLocal) return 0;
+
+            let restored = 0;
+            for (var i = 0; i < IDB_KEYS.length; i++) {
+                var key = IDB_KEYS[i];
+                var val = await getFromIDB(key);
+                if (val !== null && val !== undefined && val !== '') {
+                    _origSetItem(key, val);
+                    restored++;
+                }
+            }
+            return restored;
+        }
+
+        // ==================== Tab 切换系统 ====================
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        function switchTab(tabName) {
+            tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+            tabPanels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+            if (tabName === 'nav') adaptLayout();
+            if (tabName === 'notes') renderNotes();
+            if (tabName === 'vault') renderVault();
+            if (tabName === 'weekly') { initWeeklyIfNeeded(); renderWeekly(); }
+            if (tabName === 'calendar') { initCalendarIfNeeded(); renderCalendar(); }
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // ==================== Toast 提示 ====================
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        // ==================== 模块1：快捷入口 ====================
+        const DEFAULT_DATA = [
+            {
+                id: 'group_oa',
+                title: '集团OA系统',
+                icon: 'ri-building-4-line',
+                links: [
+                    { name: '集团OA', url: 'https://portal.bjcapital.com', tag: '生产' },
+                    { name: '集团OA', url: 'http://10.1.120.110:8081/#/login?redirect=', tag: '测试' },
+                    { name: '集团OA', url: 'https://testportal.bjcapital.com', tag: 'UAT' }
+                ]
+            },
+            {
+                id: 'docs',
+                title: '在线文档',
+                icon: 'ri-file-cloud-line',
+                links: [
+                    { name: '运维记录', url: 'https://www.kdocs.cn/l/cdCoJo7DWDTC', tag: '' },
+                    { name: '版本排期', url: 'https://www.kdocs.cn/l/codz1wQJsyfm?R=L1MvNA==', tag: '' }
+                ]
+            },
+            {
+                id: 'dev_design',
+                title: '开发设计',
+                icon: 'ri-code-s-slash-line',
+                links: [
+                    { name: '禅道', url: 'http://10.1.120.114:8083/zentao/user-login-L3plbnRhby9teS5odG1s.html', tag: '' },
+                    { name: '蓝湖', url: 'https://lanhuapp.com/sso/#/main/home?redirect_to=https%3A%2F%2Flanhuapp.com%2Flink%2F%23%2Finvite%3Fsid%3DlXGfhhNa%26sign%3D&login_title=%E7%8E%8B%E6%B4%AA%E5%A4%A9%20%E9%82%80%E8%AF%B7%E4%BD%A0%E5%8A%A0%E5%85%A5%20%E7%8E%8B%E6%B4%AA%E5%A4%A9%E7%9A%84%E5%9B%A2%E9%98%9F&isInvite=1&invite_id=b9556965-d247-422d-a9ed-6daa1976d900&tid=2ae5854c-6ac3-441e-9ec5-e1374b1b43ba', tag: '' },
+                    { name: 'IT工具', url: 'https://it-tools.tech/', tag: '' },
+                    { name: '置威禅道', url: 'https://pm.seewell.com/zentao/company-browse.html', tag: '' }
+                ]
+            },
+            {
+                id: 'ai',
+                title: '城发AI',
+                icon: 'ri-robot-line',
+                links: [
+                    { name: '审核规则', url: 'http://10.0.16.98:9514/invoice-rules.html', tag: '' },
+                    { name: '审核校验文档', url: 'https://www.kdocs.cn/l/cs7CnGd8ikCy', tag: '' },
+                    { name: '数据集管理', url: 'http://10.0.16.98:9514/fssc-ai-test-dataset.html', tag: '' },
+                    { name: '财务共享UAT', url: 'http://fssc-uat.bjcapitalland.com.cn:8081/loginControl', tag: '' }
+                ]
+            },
+            {
+                id: 'city_oa',
+                title: '城发OA系统',
+                icon: 'ri-government-line',
+                links: [
+                    { name: '城发OA', url: 'https://oa.bjcapitalland.com.cn/noa/login.jsp', tag: '生产' },
+                    { name: '城发OA', url: 'https://mh-pc-xccs.bjcapitalland.com.cn/noa/login.jsp', tag: '测试' }
+                ]
+            },
+            {
+                id: 'vpn',
+                title: '网络与VPN',
+                icon: 'ri-shield-check-line',
+                links: [
+                    { name: '城发VPN', url: 'https://bclvpn.bjcapitalland.com.cn/', tag: '' }
+                ]
+            },
+            {
+                id: 'xf',
+                title: '信访系统',
+                icon: 'ri-file-list-3-line',
+                links: [
+                    { name: '信访', url: 'https://12345.bjcapitalland.com.cn/xfxt/login.jsp', tag: '生产' },
+                    { name: '信访', url: 'https://icms.bjcapitalland.com.cn/cysy/xfxt/login.jsp', tag: '测试' }
+                ]
+            },
+            {
+                id: 'jsjb',
+                title: '接诉即办',
+                icon: 'ri-customer-service-2-line',
+                links: [
+                    { name: '接诉即办', url: 'https://12345.bjcapitalland.com.cn/gdxt/login.jsp', tag: '生产' },
+                    { name: '接诉即办', url: 'https://icms-dev.bjcapitalland.com.cn/gdxt/login.jsp', tag: '测试' }
+                ]
+            },
+            {
+                id: 'member',
+                title: '会员系统',
+                icon: 'ri-vip-crown-line',
+                links: [
+                    { name: '钜大会员', url: 'https://scrm-uat.bcgrand.com/login.html', tag: 'UAT' },
+                    { name: '首创和园需求清单', url: 'https://www.kdocs.cn/l/cqwp67VUhMTI', tag: '' }
+                ]
+            }
+        ];
+
+        function getNavData() {
+            const saved = localStorage.getItem('nav-data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (Array.isArray(data) && data.length > 0) return data;
+                } catch(e) {}
+            }
+            localStorage.setItem('nav-data', JSON.stringify(DEFAULT_DATA));
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        const grid = document.getElementById('navGrid');
+        let draggedCard = null;
+
+        function renderNav() {
+            const data = getNavData();
+            grid.innerHTML = '';
+            data.forEach((group, gi) => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.setAttribute('draggable', 'true');
+                card.dataset.groupId = group.id;
+                card.dataset.groupIndex = gi;
+                card.innerHTML = `
+                    <div class="category-header">
+                        <div class="category-icon"><i class="${group.icon}"></i></div>
+                        <span class="category-title">${group.title}</span>
+                    </div>
+                    <div class="link-list">
+                        ${group.links.map(link => `
+                            <a href="${link.url}" target="_blank" class="link-item">
+                                <div class="link-content">
+                                    <span class="link-name">${link.name}</span>
+                                    ${link.tag ? `<span class="tag tag-${link.tag === '生产' ? 'prod' : link.tag === '测试' ? 'test' : 'uat'}">${link.tag}</span>` : ''}
+                                </div>
+                                <i class="ri-arrow-right-s-line link-arrow"></i>
+                            </a>
+                        `).join('')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            bindDragEvents();
+            adaptLayout();
+            restoreOrder();
+        }
+
+        function bindDragEvents() {
+            grid.querySelectorAll('.category-card').forEach(card => {
+                card.addEventListener('dragstart', e => {
+                    draggedCard = card;
+                    card.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    requestAnimationFrame(() => card.style.opacity = '0.4');
+                });
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                    card.style.opacity = '';
+                    grid.querySelectorAll('.category-card').forEach(c => c.classList.remove('drag-over'));
+                    draggedCard = null;
+                    saveOrder();
+                });
+                card.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (card !== draggedCard) card.classList.add('drag-over');
+                });
+                card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+                card.addEventListener('drop', e => {
+                    e.preventDefault();
+                    card.classList.remove('drag-over');
+                    if (card !== draggedCard && draggedCard) {
+                        const allCards = [...grid.querySelectorAll('.category-card')];
+                        const draggedIdx = allCards.indexOf(draggedCard);
+                        const dropIdx = allCards.indexOf(card);
+                        if (draggedIdx < dropIdx) {
+                            grid.insertBefore(draggedCard, card.nextSibling);
+                        } else {
+                            grid.insertBefore(draggedCard, card);
+                        }
+                    }
+                });
+            });
+        }
+
+        function saveOrder() {
+            const cards = [...grid.querySelectorAll('.category-card')];
+            const ids = cards.map(c => c.dataset.groupId);
+            localStorage.setItem('nav-order', JSON.stringify(ids));
+        }
+
+        function restoreOrder() {
+            const saved = localStorage.getItem('nav-order');
+            if (!saved) return;
+            const order = JSON.parse(saved);
+            const cards = [...grid.querySelectorAll('.category-card')];
+            order.forEach(id => {
+                const card = cards.find(c => c.dataset.groupId === id);
+                if (card) grid.appendChild(card);
+            });
+        }
+
+        function adaptLayout() {
+            const cards = grid.querySelectorAll('.category-card');
+            const total = cards.length;
+            if (total === 0 || window.innerWidth <= 600) {
+                grid.style.gridTemplateColumns = '';
+                return;
+            }
+            const firstCard = cards[0];
+            const gap = 10;
+            const cardMinHeight = firstCard.scrollHeight + gap;
+            const footer = document.querySelector('.footer');
+            const availH = window.innerHeight - 120 - (footer ? footer.offsetHeight : 0) - 52;
+            const availW = grid.offsetWidth;
+            const maxRows = Math.max(1, Math.floor(availH / cardMinHeight));
+            const minCardW = 180;
+            const maxColsByWidth = Math.max(1, Math.floor((availW + gap) / (minCardW + gap)));
+            let cols = Math.ceil(total / maxRows);
+            cols = Math.min(cols, maxColsByWidth);
+            cols = Math.max(1, Math.min(cols, total));
+            grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        }
+
+        // ==================== 模块3：便签墙 ====================
+        function getNotes() {
+            const saved = localStorage.getItem('notes-data');
+            if (saved) { try { return JSON.parse(saved); } catch(e) {} }
+            return [];
+        }
+
+        function saveNotes(notes) {
+            localStorage.setItem('notes-data', JSON.stringify(notes));
+        }
+
+        function addNote() {
+            const notes = getNotes();
+            notes.unshift({
+                id: 'note_' + Date.now(),
+                title: '',
+                body: '',
+                color: 'yellow',
+                tag: '',
+                fontFamily: 'default',
+                fontSize: 'medium',
+                listType: 'none',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            });
+            saveNotes(notes);
+            renderNotes();
+            showToast('便签已创建');
+        }
+
+        function deleteNote(id) {
+            if (!confirm('确定删除这条便签？')) return;
+            let notes = getNotes();
+            notes = notes.filter(n => n.id !== id);
+            saveNotes(notes);
+            renderNotes();
+            showToast('便签已删除');
+        }
+
+        function changeNoteColor(id, color) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (note) { note.color = color; note.updatedAt = new Date().toISOString(); }
+            saveNotes(notes);
+            renderNotes();
+        }
+
+        function saveNoteField(id, field, value) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (note) { note[field] = value; note.updatedAt = new Date().toISOString(); }
+            saveNotes(notes);
+        }
+
+        function saveNoteBody(id, el) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            // Preserve list structure: save innerHTML for list items, innerText otherwise
+            if (note.listType && note.listType !== 'none') {
+                note.body = el.innerHTML;
+            } else {
+                note.body = el.innerText;
+            }
+            note.updatedAt = new Date().toISOString();
+            saveNotes(notes);
+        }
+
+        function changeNoteFont(id, field, value) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (note) { note[field] = value; note.updatedAt = new Date().toISOString(); }
+            saveNotes(notes);
+            renderNotes();
+        }
+
+        function toggleNoteList(id, type) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            const prevType = note.listType || 'none';
+            note.listType = (prevType === type) ? 'none' : type;
+            note.updatedAt = new Date().toISOString();
+            saveNotes(notes);
+            renderNotes();
+        }
+
+        function handleNoteListKey(event, id) {
+            const notes = getNotes();
+            const note = notes.find(n => n.id === id);
+            if (!note || !note.listType || note.listType === 'none') return;
+
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const sel = window.getSelection();
+                if (!sel.rangeCount) return;
+                const range = sel.getRangeAt(0);
+                const tag = note.listType === 'ordered' ? 'ol' : 'ul';
+                const li = document.createElement('li');
+                li.innerHTML = '<br>';
+                range.insertNode(li);
+                // Move cursor into new li
+                const newRange = document.createRange();
+                newRange.setStart(li, 0);
+                newRange.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(newRange);
+                saveNoteBody(id, event.target);
+            }
+        }
+
+        function formatNoteBody(note) {
+            if (!note.body) return '';
+            const lt = note.listType || 'none';
+            if (lt !== 'none' && note.body.trim()) {
+                // If body already has HTML list structure, return as-is
+                if (/<[ou]l|<li/i.test(note.body)) return note.body;
+                // Convert plain text lines to list items
+                const lines = note.body.split('\n').filter(l => l.trim());
+                if (lines.length === 0) return note.body;
+                const tag = lt === 'ordered' ? 'ol' : 'ul';
+                return '<' + tag + '>' + lines.map(l => '<li>' + escapeHtml(l.trim()) + '</li>').join('') + '</' + tag + '>';
+            }
+            return escapeHtml(note.body);
+        }
+
+        let noteFilter = '';
+
+        function filterNotes(keyword) {
+            noteFilter = keyword.toLowerCase().trim();
+            renderNotes();
+        }
+
+        function clearNoteFilter() {
+            noteFilter = '';
+            document.querySelector('.notes-search').value = '';
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const gridEl = document.getElementById('notesGrid');
+            const emptyEl = document.getElementById('notesEmpty');
+            let notes = getNotes();
+
+            if (noteFilter) {
+                notes = notes.filter(n =>
+                    n.title.toLowerCase().includes(noteFilter) ||
+                    n.body.toLowerCase().includes(noteFilter) ||
+                    (n.tag && n.tag.toLowerCase().includes(noteFilter))
+                );
+            }
+
+            if (notes.length === 0) {
+                gridEl.innerHTML = '';
+                emptyEl.style.display = 'block';
+                return;
+            }
+            emptyEl.style.display = 'none';
+
+            const colors = ['yellow', 'green', 'blue', 'pink', 'purple', 'orange'];
+            const fontOptions = [
+                { v: 'default', l: '默认' }, { v: 'serif', l: '宋体' }, { v: 'sans-serif', l: '黑体' },
+                { v: 'monospace', l: '等宽' }, { v: 'cursive', l: '手写' }, { v: 'fantasy', l: '艺术' }
+            ];
+            const sizeOptions = [
+                { v: 'small', l: '小' }, { v: 'medium', l: '中' }, { v: 'large', l: '大' }, { v: 'xlarge', l: '特大' }
+            ];
+            const sizeMap = { small: '0.78rem', medium: '0.85rem', large: '0.95rem', xlarge: '1.1rem' };
+            const fontMap = { default: 'inherit', serif: 'Georgia, "宋体", serif', 'sans-serif': '"Microsoft YaHei", "黑体", sans-serif', monospace: '"Courier New", Consolas, monospace', cursive: '"Comic Sans MS", "KaiTi", cursive', fantasy: 'Impact, "STLiti", fantasy' };
+
+            gridEl.innerHTML = notes.map((note, idx) => {
+                const ff = note.fontFamily || 'default';
+                const fs = note.fontSize || 'medium';
+                const lt = note.listType || 'none';
+                const bodyStyle = `font-family:${fontMap[ff] || 'inherit'};font-size:${sizeMap[fs] || '0.85rem'}`;
+                const fontSelHtml = fontOptions.map(f => `<option value="${f.v}" ${ff === f.v ? 'selected' : ''}>${f.l}</option>`).join('');
+                const sizeSelHtml = sizeOptions.map(s => `<option value="${s.v}" ${fs === s.v ? 'selected' : ''}>${s.l}</option>`).join('');
+
+                return `
+                <div class="note-card color-${note.color}" style="animation-delay:${idx * 0.04}s">
+                    <div class="note-card-header">
+                        <span class="note-card-time">${formatNoteTime(note.updatedAt)}</span>
+                        <div class="note-card-actions">
+                            <button onclick="deleteNote('${note.id}')" class="note-delete-btn" title="删除">
+                                <i class="ri-close-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="note-card-title" contenteditable="true"
+                         oninput="saveNoteField('${note.id}', 'title', this.innerText)"
+                         onblur="saveNoteField('${note.id}', 'title', this.innerText)">${escapeHtml(note.title)}</div>
+                    <div class="note-format-bar">
+                        <select class="note-font-select" onchange="changeNoteFont('${note.id}', 'fontFamily', this.value)">
+                            ${fontSelHtml}
+                        </select>
+                        <select class="note-size-select" onchange="changeNoteFont('${note.id}', 'fontSize', this.value)">
+                            ${sizeSelHtml}
+                        </select>
+                        <button class="${lt === 'ordered' ? 'active' : ''}" onclick="toggleNoteList('${note.id}', 'ordered')" title="有序列表"><i class="ri-list-ordered"></i></button>
+                        <button class="${lt === 'unordered' ? 'active' : ''}" onclick="toggleNoteList('${note.id}', 'unordered')" title="无序列表"><i class="ri-list-unordered"></i></button>
+                        <button class="${lt === 'none' ? 'active' : ''}" onclick="toggleNoteList('${note.id}', 'none')" title="普通文本"><i class="ri-text"></i></button>
+                    </div>
+                    <div class="note-card-body" contenteditable="true" style="${bodyStyle}"
+                         oninput="saveNoteBody('${note.id}', this)"
+                         onblur="saveNoteBody('${note.id}', this)"
+                         onkeydown="handleNoteListKey(event, '${note.id}')">${formatNoteBody(note)}</div>
+                    <div class="note-card-footer">
+                        <div class="note-color-dots">
+                            ${colors.map(c => `
+                                <span class="note-color-dot dot-${c} ${note.color === c ? 'active' : ''}"
+                                      onclick="changeNoteColor('${note.id}', '${c}')" title="${c}"></span>
+                            `).join('')}
+                        </div>
+                        <input class="note-tag-input" placeholder="标签" value="${escapeHtml(note.tag || '')}"
+                               onchange="saveNoteField('${note.id}', 'tag', this.value.trim())"
+                               onkeydown="event.stopPropagation()">
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function formatNoteTime(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            const now = new Date();
+            const diffMs = now - d;
+            const diffMin = Math.floor(diffMs / 60000);
+            if (diffMin < 1) return '刚刚';
+            if (diffMin < 60) return diffMin + '分钟前';
+            const diffH = Math.floor(diffMin / 60);
+            if (diffH < 24) return diffH + '小时前';
+            const diffD = Math.floor(diffH / 24);
+            if (diffD < 7) return diffD + '天前';
+            return d.getFullYear() + '-' +
+                   String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                   String(d.getDate()).padStart(2, '0');
+        }
+
+        // ==================== 模块2：凭证速查（加密） ====================
+        // Web Crypto API: PBKDF2 派生密钥 + AES-GCM 加密
+        const encoder = new TextEncoder();
+        const decoder = new TextDecoder();
+        const SALT_LENGTH = 16;
+        const IV_LENGTH = 12;
+        const PBKDF2_ITERATIONS = 100000;
+        const AUTO_LOCK_SECONDS = 300; // 5分钟自动锁定
+
+        let vaultKey = null;
+        let vaultCredentials = [];
+        let vaultLockTimer = null;
+        let vaultCountdownInterval = null;
+        let vaultLockAt = null;
+
+        function getVaultSalt() {
+            let saltHex = localStorage.getItem('vault-salt');
+            if (!saltHex) {
+                const salt = crypto.getRandomValues(new Uint8Array(SALT_LENGTH));
+                saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
+                localStorage.setItem('vault-salt', saltHex);
+            }
+            const bytes = new Uint8Array(saltHex.match(/.{2}/g).map(b => parseInt(b, 16)));
+            return bytes;
+        }
+
+        function getVaultHash() {
+            return localStorage.getItem('vault-hash') || '';
+        }
+
+        function hasVaultSetup() {
+            return !!localStorage.getItem('vault-hash') && !!localStorage.getItem('vault-salt');
+        }
+
+        async function deriveKey(password) {
+            const salt = getVaultSalt();
+            const keyMaterial = await crypto.subtle.importKey(
+                'raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']
+            );
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        async function encryptData(plaintext, key) {
+            const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
+            const encrypted = await crypto.subtle.encrypt(
+                { name: 'AES-GCM', iv }, key, encoder.encode(plaintext)
+            );
+            const combined = new Uint8Array(iv.length + encrypted.byteLength);
+            combined.set(iv);
+            combined.set(new Uint8Array(encrypted), iv.length);
+            return btoa(String.fromCharCode(...combined));
+        }
+
+        async function decryptData(cipherBase64, key) {
+            const combined = new Uint8Array(
+                atob(cipherBase64).split('').map(c => c.charCodeAt(0))
+            );
+            const iv = combined.slice(0, IV_LENGTH);
+            const data = combined.slice(IV_LENGTH);
+            const decrypted = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv }, key, data
+            );
+            return decoder.decode(decrypted);
+        }
+
+        async function hashPassword(password) {
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // 设置主密码
+        async function showSetupModal() {
+            if (hasVaultSetup()) {
+                if (!confirm('⚠️ 已设置主密码，重新设置将清空所有已保存的凭证数据！\n\n如需保留数据，请先解锁后使用"改密"功能。\n\n确定要清空并重新设置吗？')) return;
+            }
+            document.getElementById('setupModalTitle').textContent = '设置主密码';
+            document.getElementById('setupPassword').value = '';
+            document.getElementById('setupPasswordConfirm').value = '';
+            document.getElementById('setupError').textContent = '';
+            document.getElementById('strengthBar').style.width = '0%';
+            document.getElementById('strengthText').textContent = '';
+            document.getElementById('setupModal').style.display = 'flex';
+        }
+
+        function closeSetupModal() {
+            document.getElementById('setupModal').style.display = 'none';
+        }
+
+        function checkPasswordStrength() {
+            const pwd = document.getElementById('setupPassword').value;
+            const bar = document.getElementById('strengthBar');
+            const text = document.getElementById('strengthText');
+            let score = 0;
+            if (pwd.length >= 8) score++;
+            if (pwd.length >= 12) score++;
+            if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++;
+            if (/[0-9]/.test(pwd)) score++;
+            if (/[^a-zA-Z0-9]/.test(pwd)) score++;
+            const levels = ['', '弱', '中', '中', '强', '强'];
+            bar.className = 'strength-bar';
+            if (score <= 1) { bar.classList.add('strength-weak'); bar.style.width = '30%'; }
+            else if (score <= 3) { bar.classList.add('strength-medium'); bar.style.width = '60%'; }
+            else { bar.classList.add('strength-strong'); bar.style.width = '100%'; }
+            text.textContent = levels[score] || '';
+        }
+
+        async function confirmSetup() {
+            const pwd = document.getElementById('setupPassword').value;
+            const confirm = document.getElementById('setupPasswordConfirm').value;
+            const err = document.getElementById('setupError');
+            err.textContent = '';
+            if (pwd.length < 1) { err.textContent = '密码不能为空'; return; }
+            if (pwd !== confirm) { err.textContent = '两次密码不一致'; return; }
+
+            const hash = await hashPassword(pwd);
+            const key = await deriveKey(pwd);
+            const emptyData = await encryptData(JSON.stringify([]), key);
+
+            localStorage.setItem('vault-hash', hash);
+            localStorage.setItem('vault-data', emptyData);
+            closeSetupModal();
+            showToast('主密码设置成功');
+            // 自动解锁
+            vaultKey = key;
+            vaultCredentials = [];
+            resetLockTimer();
+            renderVault();
+        }
+
+        // 解锁
+        async function unlockVault() {
+            const err = document.getElementById('vaultError');
+            err.textContent = '';
+            if (!hasVaultSetup()) {
+                err.textContent = '请先设置主密码';
+                showSetupModal();
+                return;
+            }
+            const pwd = document.getElementById('vaultPasswordInput').value;
+            if (!pwd) { err.textContent = '请输入主密码'; return; }
+
+            const hash = await hashPassword(pwd);
+            if (hash !== getVaultHash()) {
+                err.textContent = '密码错误，请重试';
+                document.getElementById('vaultPasswordInput').value = '';
+                return;
+            }
+
+            const key = await deriveKey(pwd);
+            vaultKey = key;
+            const cipherText = localStorage.getItem('vault-data') || '';
+            if (cipherText) {
+                try {
+                    const plain = await decryptData(cipherText, key);
+                    vaultCredentials = JSON.parse(plain);
+                } catch(e) {
+                    err.textContent = '数据解密失败，可能数据已损坏';
+                    vaultKey = null;
+                    return;
+                }
+            } else {
+                vaultCredentials = [];
+            }
+
+            document.getElementById('vaultPasswordInput').value = '';
+            resetLockTimer();
+            renderVault();
+            showToast('已解锁');
+        }
+
+        function lockVault() {
+            vaultKey = null;
+            vaultCredentials = [];
+            clearTimeout(vaultLockTimer);
+            clearInterval(vaultCountdownInterval);
+            vaultLockTimer = null;
+            vaultLockAt = null;
+            renderVault();
+        }
+
+        function resetLockTimer() {
+            clearTimeout(vaultLockTimer);
+            clearInterval(vaultCountdownInterval);
+            vaultLockAt = Date.now() + AUTO_LOCK_SECONDS * 1000;
+            vaultLockTimer = setTimeout(() => {
+                lockVault();
+                showToast('已自动锁定（5分钟无操作）');
+            }, AUTO_LOCK_SECONDS * 1000);
+            updateVaultTimer();
+            vaultCountdownInterval = setInterval(updateVaultTimer, 1000);
+        }
+
+        function updateVaultTimer() {
+            const el = document.getElementById('vaultTimer');
+            if (!vaultLockAt) { el.textContent = ''; return; }
+            const remaining = Math.max(0, Math.floor((vaultLockAt - Date.now()) / 1000));
+            const m = Math.floor(remaining / 60);
+            const s = remaining % 60;
+            el.textContent = remaining <= 30 ? `🔒 ${m}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+            if (remaining <= 30) el.style.color = 'var(--danger)';
+            else el.style.color = 'var(--text-secondary)';
+        }
+
+        // 保存加密数据
+        async function saveVaultData() {
+            if (!vaultKey) return;
+            const cipherText = await encryptData(JSON.stringify(vaultCredentials), vaultKey);
+            localStorage.setItem('vault-data', cipherText);
+        }
+
+        // 凭证 CRUD
+        function showCredentialModal(editIndex = null) {
+            document.getElementById('credModalTitle').textContent = editIndex !== null ? '编辑凭证' : '新增凭证';
+            document.getElementById('credTitle').value = editIndex !== null ? vaultCredentials[editIndex].title : '';
+            document.getElementById('credUsername').value = editIndex !== null ? vaultCredentials[editIndex].username : '';
+            document.getElementById('credPassword').value = editIndex !== null ? vaultCredentials[editIndex].password : '';
+            document.getElementById('credUrl').value = editIndex !== null ? (vaultCredentials[editIndex].url || '') : '';
+            document.getElementById('credNote').value = editIndex !== null ? (vaultCredentials[editIndex].note || '') : '';
+            document.getElementById('credentialModal').dataset.editIndex = editIndex !== null ? editIndex : '';
+            document.getElementById('credentialModal').style.display = 'flex';
+        }
+
+        function closeCredentialModal() {
+            document.getElementById('credentialModal').style.display = 'none';
+        }
+
+        async function saveCredential() {
+            const title = document.getElementById('credTitle').value.trim();
+            const username = document.getElementById('credUsername').value.trim();
+            const password = document.getElementById('credPassword').value.trim();
+            const url = document.getElementById('credUrl').value.trim();
+            const note = document.getElementById('credNote').value.trim();
+
+            if (!title) { showToast('请输入标题'); return; }
+            if (!username && !password) { showToast('账号和密码至少填一个'); return; }
+
+            const editIndex = document.getElementById('credentialModal').dataset.editIndex;
+            const cred = { id: 'cred_' + Date.now(), title, username, password, url, note, createdAt: new Date().toISOString() };
+
+            if (editIndex !== '') {
+                cred.id = vaultCredentials[parseInt(editIndex)].id;
+                cred.createdAt = vaultCredentials[parseInt(editIndex)].createdAt;
+                vaultCredentials[parseInt(editIndex)] = cred;
+            } else {
+                vaultCredentials.unshift(cred);
+            }
+
+            await saveVaultData();
+            closeCredentialModal();
+            resetLockTimer();
+            renderVault();
+            showToast(editIndex !== '' ? '凭证已更新' : '凭证已添加');
+        }
+
+        async function deleteCredential(index) {
+            if (!confirm('确定删除凭证「' + vaultCredentials[index].title + '」？')) return;
+            vaultCredentials.splice(index, 1);
+            await saveVaultData();
+            resetLockTimer();
+            renderVault();
+            showToast('凭证已删除');
+        }
+
+        function togglePassword(index, btn) {
+            const fieldEl = document.getElementById('credPwdField' + index);
+            const hiddenEl = document.getElementById('credPwdHidden' + index);
+            const plainEl = document.getElementById('credPwdPlain' + index);
+            if (hiddenEl.style.display === 'none') {
+                hiddenEl.style.display = '';
+                plainEl.style.display = 'none';
+                btn.innerHTML = '<i class="ri-eye-off-line"></i>';
+            } else {
+                hiddenEl.style.display = 'none';
+                plainEl.style.display = '';
+                plainEl.textContent = vaultCredentials[index].password;
+                btn.innerHTML = '<i class="ri-eye-line"></i>';
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    if (plainEl.style.display !== 'none') {
+                        hiddenEl.style.display = '';
+                        plainEl.style.display = 'none';
+                        btn.innerHTML = '<i class="ri-eye-off-line"></i>';
+                    }
+                }, 5000);
+            }
+        }
+
+        async function copyToClipboard(text, btn) {
+            try {
+                await navigator.clipboard.writeText(text);
+                btn.classList.add('copied');
+                const origTitle = btn.title;
+                btn.title = '已复制';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.title = origTitle;
+                }, 1500);
+                resetLockTimer();
+                showToast('已复制到剪贴板');
+            } catch(e) {
+                showToast('复制失败');
+            }
+        }
+
+        // 修改主密码
+        function changeMasterPassword() {
+            document.getElementById('changeOldPassword').value = '';
+            document.getElementById('changeNewPassword').value = '';
+            document.getElementById('changeNewPasswordConfirm').value = '';
+            document.getElementById('changePwdError').textContent = '';
+            document.getElementById('changeStrengthBar').style.width = '0%';
+            document.getElementById('changePwdModal').style.display = 'flex';
+        }
+
+        function closeChangePwdModal() {
+            document.getElementById('changePwdModal').style.display = 'none';
+        }
+
+        function checkChangeStrength() {
+            const pwd = document.getElementById('changeNewPassword').value;
+            const bar = document.getElementById('changeStrengthBar');
+            let score = 0;
+            if (pwd.length >= 8) score++;
+            if (pwd.length >= 12) score++;
+            if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++;
+            if (/[0-9]/.test(pwd)) score++;
+            if (/[^a-zA-Z0-9]/.test(pwd)) score++;
+            bar.className = 'strength-bar';
+            if (score <= 1) { bar.classList.add('strength-weak'); bar.style.width = '30%'; }
+            else if (score <= 3) { bar.classList.add('strength-medium'); bar.style.width = '60%'; }
+            else { bar.classList.add('strength-strong'); bar.style.width = '100%'; }
+        }
+
+        async function confirmChangePwd() {
+            const oldPwd = document.getElementById('changeOldPassword').value;
+            const newPwd = document.getElementById('changeNewPassword').value;
+            const confirm = document.getElementById('changeNewPasswordConfirm').value;
+            const err = document.getElementById('changePwdError');
+            err.textContent = '';
+
+            if (!oldPwd) { err.textContent = '请输入当前密码'; return; }
+            const oldHash = await hashPassword(oldPwd);
+            if (oldHash !== getVaultHash()) { err.textContent = '当前密码错误'; return; }
+            if (newPwd.length < 1) { err.textContent = '新密码不能为空'; return; }
+            if (newPwd !== confirm) { err.textContent = '两次密码不一致'; return; }
+
+            const newHash = await hashPassword(newPwd);
+            const newKey = await deriveKey(newPwd);
+            const cipherText = await encryptData(JSON.stringify(vaultCredentials), newKey);
+
+            localStorage.setItem('vault-hash', newHash);
+            localStorage.setItem('vault-data', cipherText);
+            vaultKey = newKey;
+
+            closeChangePwdModal();
+            resetLockTimer();
+            renderVault();
+            showToast('主密码已修改');
+        }
+
+        // 渲染凭证速查
+        function renderVault() {
+            const locked = document.getElementById('vaultLocked');
+            const unlocked = document.getElementById('vaultUnlocked');
+            const listEl = document.getElementById('credentialList');
+            const emptyEl = document.getElementById('credentialEmpty');
+            const lockedDesc = document.getElementById('vaultLockedDesc');
+            const vaultError = document.getElementById('vaultError');
+            vaultError.textContent = '';
+
+            if (!vaultKey) {
+                locked.style.display = 'block';
+                unlocked.style.display = 'none';
+                clearTimeout(vaultLockTimer);
+                clearInterval(vaultCountdownInterval);
+                vaultLockAt = null;
+                document.getElementById('vaultPasswordInput').value = '';
+                const hintEl = document.getElementById('vaultSetupHint');
+                if (hasVaultSetup()) {
+                    lockedDesc.textContent = '输入主密码解锁，查看各系统账号密码';
+                    if (hintEl) hintEl.innerHTML = '<a onclick="showSetupModal()" style="color:var(--danger)">⚠️ 忘记密码？重新设置（将清空所有数据）</a>';
+                } else {
+                    lockedDesc.textContent = '首次使用请先设置主密码';
+                    if (hintEl) hintEl.innerHTML = '<a onclick="showSetupModal()">首次使用？设置主密码</a>';
+                }
+                return;
+            }
+
+            locked.style.display = 'none';
+            unlocked.style.display = 'block';
+
+            if (vaultCredentials.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.style.display = 'block';
+                return;
+            }
+            emptyEl.style.display = 'none';
+
+            listEl.innerHTML = vaultCredentials.map((cred, idx) => `
+                <div class="credential-card" style="animation-delay:${idx * 0.04}s">
+                    <div class="credential-card-header">
+                        <span class="cred-title">${escapeHtml(cred.title)}</span>
+                        <div class="cred-actions">
+                            <button onclick="showCredentialModal(${idx})" title="编辑"><i class="ri-edit-line"></i></button>
+                            <button class="cred-delete" onclick="deleteCredential(${idx})" title="删除"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </div>
+                    <div class="credential-fields">
+                        <div class="credential-field">
+                            <label>账号</label>
+                            <div class="field-value">
+                                <span>${escapeHtml(cred.username) || '-'}</span>
+                                ${cred.username ? `<button class="copy-btn" onclick="copyToClipboard('${escapeHtml(cred.username).replace(/'/g, "\\'")}', this)" title="复制账号"><i class="ri-file-copy-line"></i></button>` : ''}
+                            </div>
+                        </div>
+                        <div class="credential-field">
+                            <label>密码</label>
+                            <div class="field-value">
+                                <span class="pwd-hidden" id="credPwdHidden${idx}">••••••••</span>
+                                <span id="credPwdPlain${idx}" style="display:none"></span>
+                                <button onclick="togglePassword(${idx}, this)" title="显示密码"><i class="ri-eye-off-line"></i></button>
+                                <button class="copy-btn" onclick="copyToClipboard('${escapeHtml(cred.password).replace(/'/g, "\\'")}', this)" title="复制密码"><i class="ri-file-copy-line"></i></button>
+                            </div>
+                        </div>
+                        ${cred.url ? `
+                        <div class="credential-field full">
+                            <label>网址</label>
+                            <div class="field-value">
+                                <a href="${escapeHtml(cred.url)}" target="_blank" style="color:var(--accent);text-decoration:none;">${escapeHtml(cred.url)}</a>
+                                <button class="copy-btn" onclick="copyToClipboard('${escapeHtml(cred.url).replace(/'/g, "\\'")}', this)" title="复制网址"><i class="ri-file-copy-line"></i></button>
+                            </div>
+                        </div>` : ''}
+                        ${cred.note ? `
+                        <div class="credential-field full">
+                            <label>备注</label>
+                            <div class="field-value">${escapeHtml(cred.note)}</div>
+                        </div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 全局点击监听：解锁状态下任意点击重置计时器
+        document.addEventListener('click', () => {
+            if (vaultKey) resetLockTimer();
+        });
+
+        // 全局键盘：Ctrl+L 锁定凭证
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 'l') {
+                e.preventDefault();
+                if (vaultKey) { lockVault(); showToast('已锁定（Ctrl+L）'); }
+            }
+        });
+
+        // ==================== 模块4：日报/周报管理 ====================
+        let reportType = 'daily'; // 'daily' | 'weekly'
+        let dailyCurrentDayOffset = 0;
+        let weeklyCurrentWeekOffset = 0;
+        let dailyReports = [];
+        let weeklyReports = [];
+        let weeklyActiveId = null;
+        let dailyActiveId = null;
+
+        function formatDateKey(d) {
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function formatDateLabel(d) {
+            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return d.getFullYear() + '/' + m + '/' + day + ' 周' + weekNames[d.getDay()];
+        }
+
+        function getWeekRange(offset = 0) {
+            const now = new Date();
+            const day = now.getDay() || 7;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() - day + 1 + offset * 7);
+            monday.setHours(0, 0, 0, 0);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            sunday.setHours(23, 59, 59, 999);
+            const weekKey = formatDateKey(monday);
+            return { monday, sunday, weekKey, label: formatWeekLabel(monday, sunday) };
+        }
+
+        function formatWeekLabel(m, s) {
+            const sm = String(m.getMonth() + 1).padStart(2, '0');
+            const sd = String(m.getDate()).padStart(2, '0');
+            const em = String(s.getMonth() + 1).padStart(2, '0');
+            const ed = String(s.getDate()).padStart(2, '0');
+            return m.getFullYear() + '/' + sm + '/' + sd + ' - ' + em + '/' + ed;
+        }
+
+        function getTargetDate(offset = 0) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + offset);
+            return d;
+        }
+
+        // ==================== 日报 CRUD ====================
+        function getDailyReports() {
+            const saved = localStorage.getItem('daily-reports');
+            if (saved) { try { return JSON.parse(saved); } catch(e) {} }
+            return [];
+        }
+
+        function saveDailyReports() {
+            localStorage.setItem('daily-reports', JSON.stringify(dailyReports));
+        }
+
+        function createDailyReport() {
+            const targetDate = getTargetDate(dailyCurrentDayOffset);
+            const dateKey = formatDateKey(targetDate);
+            const existing = dailyReports.find(r => r.dateKey === dateKey);
+            if (existing) {
+                dailyActiveId = existing.id;
+                renderWeekly();
+                showToast('该日期日报已存在');
+                return;
+            }
+            const label = formatDateLabel(targetDate);
+            const report = {
+                id: 'dr_' + Date.now(),
+                dateKey, label,
+                done: '', progress: '', plan: '', issue: '',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            dailyReports.unshift(report);
+            saveDailyReports();
+            dailyActiveId = report.id;
+            renderWeekly();
+            showToast('日报已创建');
+        }
+
+        function deleteDailyReport(id) {
+            const report = dailyReports.find(r => r.id === id);
+            if (!confirm('确定删除日报「' + (report ? report.label : '') + '」？')) return;
+            dailyReports = dailyReports.filter(r => r.id !== id);
+            saveDailyReports();
+            if (dailyActiveId === id) dailyActiveId = null;
+            renderWeekly();
+            showToast('日报已删除');
+        }
+
+        function selectDailyReport(id) {
+            dailyActiveId = id;
+            weeklyActiveId = null;
+            renderWeekly();
+        }
+
+        function changeDay(delta) {
+            dailyCurrentDayOffset += delta;
+            reportType = 'daily';
+            document.querySelectorAll('.sidebar-type-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.type === 'daily');
+            });
+            document.getElementById('dailySection').style.display = '';
+            document.getElementById('weeklySectionSidebar').style.display = 'none';
+            // 自动选中该日期的日报
+            dailyReports = getDailyReports();
+            const targetDate = getTargetDate(dailyCurrentDayOffset);
+            const dateKey = formatDateKey(targetDate);
+            const exist = dailyReports.find(r => r.dateKey === dateKey);
+            dailyActiveId = exist ? exist.id : null;
+            weeklyActiveId = null;
+            renderWeekly();
+        }
+
+        function updateDailyField(id, field, value) {
+            const report = dailyReports.find(r => r.id === id);
+            if (report) { report[field] = value; report.updatedAt = new Date().toISOString(); }
+            saveDailyReports();
+        }
+
+        function saveCurrentDaily() {
+            if (!dailyActiveId) return;
+            saveDailyReports();
+            showToast('日报已保存');
+        }
+
+        // ==================== 周报 CRUD ====================
+        function getWeeklyReports() {
+            const saved = localStorage.getItem('weekly-reports');
+            if (saved) { try { return JSON.parse(saved); } catch(e) {} }
+            return [];
+        }
+
+        function saveWeeklyReports() {
+            localStorage.setItem('weekly-reports', JSON.stringify(weeklyReports));
+        }
+
+        function createWeeklyReport() {
+            const { weekKey, label } = getWeekRange(0);
+            const existing = weeklyReports.find(r => r.weekKey === weekKey);
+            if (existing) {
+                weeklyActiveId = existing.id;
+                dailyActiveId = null;
+                renderWeekly();
+                showToast('该周周报已存在');
+                return;
+            }
+            const report = {
+                id: 'wr_' + Date.now(),
+                weekKey, label,
+                done: '', progress: '', plan: '', issue: '',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            weeklyReports.unshift(report);
+            saveWeeklyReports();
+            weeklyActiveId = report.id;
+            dailyActiveId = null;
+            weeklyCurrentWeekOffset = 0;
+            renderWeekly();
+            showToast('周报已创建');
+        }
+
+        function deleteWeeklyReport(id) {
+            const report = weeklyReports.find(r => r.id === id);
+            if (!confirm('确定删除周报「' + (report ? report.label : '') + '」？')) return;
+            weeklyReports = weeklyReports.filter(r => r.id !== id);
+            saveWeeklyReports();
+            if (weeklyActiveId === id) weeklyActiveId = null;
+            renderWeekly();
+            showToast('周报已删除');
+        }
+
+        function selectWeeklyReport(id) {
+            weeklyActiveId = id;
+            dailyActiveId = null;
+            renderWeekly();
+        }
+
+        function changeWeek(delta) {
+            weeklyCurrentWeekOffset += delta;
+            weeklyActiveId = null;
+            renderWeekly();
+        }
+
+        function updateWeeklyField(id, field, value) {
+            const report = weeklyReports.find(r => r.id === id);
+            if (report) { report[field] = value; report.updatedAt = new Date().toISOString(); }
+            saveWeeklyReports();
+        }
+
+        function saveCurrentWeekly() {
+            if (!weeklyActiveId) return;
+            saveWeeklyReports();
+            showToast('周报已保存');
+        }
+
+        // ==================== 从日报生成周报 ====================
+        function generateWeeklyFromDailies() {
+            dailyReports = getDailyReports();
+            weeklyReports = getWeeklyReports();
+            const { monday, sunday, weekKey, label } = getWeekRange(weeklyCurrentWeekOffset);
+            const weekDates = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                weekDates.push(formatDateKey(d));
+            }
+            const weekDailies = dailyReports.filter(r => weekDates.includes(r.dateKey));
+            if (weekDailies.length === 0) {
+                showToast('该周（' + label + '）暂无日报，无法生成周报');
+                return;
+            }
+
+            // 检查是否已有该周周报
+            const existing = weeklyReports.find(r => r.weekKey === weekKey);
+            const action = existing ? '覆盖现有周报' : '生成新周报';
+            if (!confirm(`将汇总「${label}」${weekDailies.length} 篇日报${action}，确定继续？`)) return;
+
+            // 汇总各字段
+            const doneItems = [], progressItems = [], planItems = [], issueItems = [];
+            weekDailies.forEach(dr => {
+                if (dr.done && dr.done.trim()) doneItems.push('[' + dr.label + ']\n' + dr.done.trim());
+                if (dr.progress && dr.progress.trim()) progressItems.push('[' + dr.label + ']\n' + dr.progress.trim());
+                if (dr.plan && dr.plan.trim()) planItems.push('[' + dr.label + ']\n' + dr.plan.trim());
+                if (dr.issue && dr.issue.trim()) issueItems.push('[' + dr.label + ']\n' + dr.issue.trim());
+            });
+
+            const compiled = {
+                done: doneItems.join('\n\n'),
+                progress: progressItems.join('\n\n'),
+                plan: planItems.join('\n\n'),
+                issue: issueItems.join('\n\n')
+            };
+
+            if (existing) {
+                existing.done = compiled.done;
+                existing.progress = compiled.progress;
+                existing.plan = compiled.plan;
+                existing.issue = compiled.issue;
+                existing.updatedAt = new Date().toISOString();
+            } else {
+                const newReport = {
+                    id: 'wr_' + Date.now(),
+                    weekKey, label,
+                    done: compiled.done,
+                    progress: compiled.progress,
+                    plan: compiled.plan,
+                    issue: compiled.issue,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                weeklyReports.unshift(newReport);
+            }
+            saveWeeklyReports();
+            weeklyActiveId = existing ? existing.id : weeklyReports[0].id;
+            dailyActiveId = null;
+            switchReportType('weekly');
+            weeklyCurrentWeekOffset = 0;
+            renderWeekly();
+            showToast('周报已从日报生成');
+        }
+
+        function switchReportType(type) {
+            reportType = type;
+            document.querySelectorAll('.sidebar-type-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.type === type);
+            });
+            document.getElementById('dailySection').style.display = type === 'daily' ? '' : 'none';
+            document.getElementById('weeklySectionSidebar').style.display = type === 'weekly' ? '' : 'none';
+            dailyActiveId = null;
+            weeklyActiveId = null;
+            renderWeekly();
+        }
+
+        function renderWeekly() {
+            dailyReports = getDailyReports();
+            weeklyReports = getWeeklyReports();
+
+            // 日报模式：若当前日有日报则自动选中
+            if (reportType === 'daily') {
+                const curDate = getTargetDate(dailyCurrentDayOffset);
+                const curKey = formatDateKey(curDate);
+                const match = dailyReports.find(r => r.dateKey === curKey);
+                if (match) dailyActiveId = match.id;
+            }
+
+            // 日报区
+            const targetDate = getTargetDate(dailyCurrentDayOffset);
+            const dateKey = formatDateKey(targetDate);
+            document.getElementById('dailyDateLabel').textContent = formatDateLabel(targetDate);
+
+            const dailyListEl = document.getElementById('dailyList');
+            const dayReports = dailyReports.filter(r => r.dateKey === dateKey);
+            if (dayReports.length === 0) {
+                dailyListEl.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px;font-size:0.8rem;">该日暂无日报</div>';
+            } else {
+                dailyListEl.innerHTML = dayReports.map(r => `
+                    <div class="daily-list-item ${dailyActiveId === r.id ? 'active' : ''}" onclick="selectDailyReport('${r.id}')">
+                        <span>${escapeHtml(r.label)}</span>
+                        <i class="ri-delete-bin-line" onclick="event.stopPropagation();deleteDailyReport('${r.id}')" title="删除"></i>
+                    </div>
+                `).join('');
+            }
+
+            // 周报区
+            const { weekKey, label } = getWeekRange(weeklyCurrentWeekOffset);
+            document.getElementById('weeklyWeekLabel').textContent = label;
+
+            const weeklyListEl = document.getElementById('weeklyReportList');
+            const weekReports = weeklyReports.filter(r => r.weekKey === weekKey);
+            if (weekReports.length === 0) {
+                weeklyListEl.innerHTML = '<div style="text-align:center;color:var(--text-secondary);padding:24px;font-size:0.8rem;">该周暂无周报</div>';
+            } else {
+                weeklyListEl.innerHTML = weekReports.map(r => `
+                    <div class="weekly-report-item ${weeklyActiveId === r.id ? 'active' : ''}" onclick="selectWeeklyReport('${r.id}')">
+                        <span>${escapeHtml(r.label)}</span>
+                        <i class="ri-delete-bin-line" onclick="event.stopPropagation();deleteWeeklyReport('${r.id}')" title="删除"></i>
+                    </div>
+                `).join('');
+            }
+
+            // 右侧编辑器
+            const editorEl = document.getElementById('weeklyEditor');
+
+            if (reportType === 'daily') {
+                renderDailyEditor(editorEl);
+            } else {
+                renderWeeklyEditor(editorEl);
+            }
+        }
+
+        function renderDailyEditor(editorEl) {
+            if (!dailyActiveId) {
+                editorEl.innerHTML = `
+                    <div class="weekly-editor-empty">
+                        <i class="ri-file-text-line"></i>
+                        <p>选择左侧日报或点击"今日日报"开始编辑</p>
+                    </div>`;
+                return;
+            }
+            const report = dailyReports.find(r => r.id === dailyActiveId);
+            if (!report) { dailyActiveId = null; renderWeekly(); return; }
+
+            editorEl.innerHTML = `
+                <div class="weekly-editor-form">
+                    <div class="weekly-form-title">
+                        <i class="ri-file-text-line"></i> ${escapeHtml(report.label)} <span style="font-size:0.78rem;color:var(--text-secondary);font-weight:400;">日报</span>
+                    </div>
+                    <div class="weekly-form-sections">
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-done"></div>
+                                <span>今日完成</span>
+                            </div>
+                            <textarea placeholder="列出今日已完成的工作项..." oninput="updateDailyField('${report.id}', 'done', this.value)">${escapeHtml(report.done || '')}</textarea>
+                        </div>
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-progress"></div>
+                                <span>进行中</span>
+                            </div>
+                            <textarea placeholder="列出正在进行中的工作项..." oninput="updateDailyField('${report.id}', 'progress', this.value)">${escapeHtml(report.progress || '')}</textarea>
+                        </div>
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-plan"></div>
+                                <span>明日计划</span>
+                            </div>
+                            <textarea placeholder="列出明天的计划..." oninput="updateDailyField('${report.id}', 'plan', this.value)">${escapeHtml(report.plan || '')}</textarea>
+                        </div>
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-issue"></div>
+                                <span>问题与风险</span>
+                            </div>
+                            <textarea placeholder="列出遇到的问题和风险..." oninput="updateDailyField('${report.id}', 'issue', this.value)">${escapeHtml(report.issue || '')}</textarea>
+                        </div>
+                    </div>
+                    <div class="weekly-form-actions">
+                        <button class="weekly-btn-save" onclick="saveCurrentDaily()">
+                            <i class="ri-save-line"></i> 保存
+                        </button>
+                    </div>
+                </div>`;
+        }
+
+        function renderWeeklyEditor(editorEl) {
+            if (!weeklyActiveId) {
+                editorEl.innerHTML = `
+                    <div class="weekly-editor-empty">
+                        <i class="ri-file-text-line"></i>
+                        <p>选择左侧周报、点击"本周周报"或"从日报生成"开始编辑</p>
+                    </div>`;
+                return;
+            }
+            const report = weeklyReports.find(r => r.id === weeklyActiveId);
+            if (!report) { weeklyActiveId = null; renderWeekly(); return; }
+
+            editorEl.innerHTML = `
+                <div class="weekly-editor-form">
+                    <div class="weekly-form-title">
+                        <i class="ri-file-text-line"></i> ${escapeHtml(report.label)} <span style="font-size:0.78rem;color:var(--text-secondary);font-weight:400;">周报</span>
+                    </div>
+                    <div class="weekly-form-sections">
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-done"></div>
+                                <span>本周完成</span>
+                            </div>
+                            <textarea placeholder="列出本周已完成的工作项..." oninput="updateWeeklyField('${report.id}', 'done', this.value)">${escapeHtml(report.done || '')}</textarea>
+                        </div>
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-progress"></div>
+                                <span>进行中</span>
+                            </div>
+                            <textarea placeholder="列出正在进行中的工作项..." oninput="updateWeeklyField('${report.id}', 'progress', this.value)">${escapeHtml(report.progress || '')}</textarea>
+                        </div>
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-plan"></div>
+                                <span>下周计划</span>
+                            </div>
+                            <textarea placeholder="列出下周计划的工作项..." oninput="updateWeeklyField('${report.id}', 'plan', this.value)">${escapeHtml(report.plan || '')}</textarea>
+                        </div>
+                        <div class="weekly-section">
+                            <div class="weekly-section-header">
+                                <div class="section-dot dot-issue"></div>
+                                <span>问题与风险</span>
+                            </div>
+                            <textarea placeholder="列出遇到的问题和风险..." oninput="updateWeeklyField('${report.id}', 'issue', this.value)">${escapeHtml(report.issue || '')}</textarea>
+                        </div>
+                    </div>
+                    <div class="weekly-form-actions">
+                        <button class="weekly-btn-export" onclick="exportWeeklyWord('${report.id}')">
+                            <i class="ri-file-word-2-line"></i> 导出 Word
+                        </button>
+                        <button class="weekly-btn-save" onclick="saveCurrentWeekly()">
+                            <i class="ri-save-line"></i> 保存
+                        </button>
+                    </div>
+                </div>`;
+        }
+
+        function initWeeklyIfNeeded() {
+            if (dailyReports.length === 0) dailyReports = getDailyReports();
+            if (weeklyReports.length === 0) weeklyReports = getWeeklyReports();
+        }
+
+        // ==================== 月报/季报汇总与导出 ====================
+        let exportContent = '';
+
+        function getReportsInRange(startDate, endDate) {
+            return weeklyReports.filter(r => {
+                const d = new Date(r.weekKey);
+                return d >= startDate && d <= endDate;
+            }).sort((a, b) => a.weekKey.localeCompare(b.weekKey));
+        }
+
+        function buildSummaryText(reports, title) {
+            let text = title + '\n' + '='.repeat(title.length) + '\n\n';
+            if (reports.length === 0) {
+                text += '该时段暂无周报记录。\n';
+                return text;
+            }
+            reports.forEach(r => {
+                text += '【' + r.label + '】\n';
+                if (r.done && r.done.trim()) text += '■ 本周完成：\n' + r.done.trim() + '\n';
+                if (r.progress && r.progress.trim()) text += '■ 进行中：\n' + r.progress.trim() + '\n';
+                if (r.plan && r.plan.trim()) text += '■ 下周计划：\n' + r.plan.trim() + '\n';
+                if (r.issue && r.issue.trim()) text += '■ 问题与风险：\n' + r.issue.trim() + '\n';
+                text += '\n';
+            });
+            return text;
+        }
+
+        function getMonthRange(year, month) {
+            const start = new Date(year, month, 1);
+            const end = new Date(year, month + 1, 0, 23, 59, 59);
+            return { start, end };
+        }
+
+        function getQuarterRange(year, quarter) {
+            const startMonth = (quarter - 1) * 3;
+            const start = new Date(year, startMonth, 1);
+            const end = new Date(year, startMonth + 3, 0, 23, 59, 59);
+            return { start, end };
+        }
+
+        function generateMonthlyReport() {
+            weeklyReports = getWeeklyReports();
+            const now = new Date();
+            const { start, end } = getMonthRange(now.getFullYear(), now.getMonth());
+            const reports = getReportsInRange(start, end);
+            const title = now.getFullYear() + '年' + (now.getMonth() + 1) + '月 月报汇总';
+            exportContent = buildSummaryText(reports, title);
+            showExportPreview(title, start, end);
+        }
+
+        function generateQuarterlyReport() {
+            weeklyReports = getWeeklyReports();
+            const now = new Date();
+            const quarter = Math.floor(now.getMonth() / 3) + 1;
+            const { start, end } = getQuarterRange(now.getFullYear(), quarter);
+            const reports = getReportsInRange(start, end);
+            const title = now.getFullYear() + '年 Q' + quarter + ' 季报汇总';
+            exportContent = buildSummaryText(reports, title);
+            showExportPreview(title, start, end);
+        }
+
+        function showExportPreview(title, start, end) {
+            document.getElementById('exportPreviewTitle').textContent = title;
+            document.getElementById('exportPreviewMeta').textContent =
+                '时间范围：' + formatDateKey(start) + ' ~ ' + formatDateKey(end) + ' | 共 ' +
+                exportContent.split('【').length - 1 + ' 篇周报';
+            document.getElementById('exportPreviewBody').textContent = exportContent;
+            document.getElementById('exportPreviewModal').style.display = 'flex';
+        }
+
+        function closeExportPreview() {
+            document.getElementById('exportPreviewModal').style.display = 'none';
+        }
+
+        function downloadExport() {
+            if (!exportContent) { showToast('没有可导出的内容'); return; }
+            const blob = new Blob(['\uFEFF' + exportContent], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const titleEl = document.getElementById('exportPreviewTitle');
+            a.download = (titleEl ? titleEl.textContent : '周报汇总') + '.doc';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('文件下载中...');
+        }
+
+        function exportWeeklyWord(id) {
+            const report = weeklyReports.find(r => r.id === id);
+            if (!report) return;
+            let text = report.label + ' 周报\n========================\n\n';
+            if (report.done && report.done.trim()) text += '■ 本周完成：\n' + report.done.trim() + '\n\n';
+            if (report.progress && report.progress.trim()) text += '■ 进行中：\n' + report.progress.trim() + '\n\n';
+            if (report.plan && report.plan.trim()) text += '■ 下周计划：\n' + report.plan.trim() + '\n\n';
+            if (report.issue && report.issue.trim()) text += '■ 问题与风险：\n' + report.issue.trim() + '\n';
+            const blob = new Blob(['\uFEFF' + text], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = report.label + ' 周报.doc';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('周报已导出');
+        }
+
+        // ==================== 模块5：日程 ====================
+        let calendarYear, calendarMonth;
+        let calendarEvents = [];
+        let calendarSelectedDate = null;
+
+        function getCalendarEvents() {
+            const saved = localStorage.getItem('calendar-events');
+            if (saved) { try { return JSON.parse(saved); } catch(e) {} }
+            return [];
+        }
+
+        function saveCalendarEvents() {
+            localStorage.setItem('calendar-events', JSON.stringify(calendarEvents));
+        }
+
+        function initCalendarIfNeeded() {
+            if (calendarEvents.length === 0) calendarEvents = getCalendarEvents();
+            if (!calendarYear || !calendarMonth) {
+                const now = new Date();
+                calendarYear = now.getFullYear();
+                calendarMonth = now.getMonth() + 1;
+            }
+        }
+
+        function renderCalendar() {
+            calendarEvents = getCalendarEvents();
+            if (dailyReports.length === 0) dailyReports = getDailyReports();
+            if (weeklyReports.length === 0) weeklyReports = getWeeklyReports();
+            const year = calendarYear;
+            const month = calendarMonth;
+            document.getElementById('calMonthLabel').textContent = year + '年 ' + month + '月';
+            document.getElementById('calYearLabel').textContent = '';
+
+            const firstDay = new Date(year, month - 1, 1);
+            const lastDay = new Date(year, month, 0);
+            const startDayOfWeek = firstDay.getDay() || 7;
+            const daysInMonth = lastDay.getDate();
+            const daysInPrevMonth = new Date(year, month - 1, 0).getDate();
+
+            const today = new Date();
+            const todayKey = formatDateKey(today);
+
+            const weekHeaders = ['一', '二', '三', '四', '五', '六', '日'];
+            let html = weekHeaders.map((d, i) =>
+                `<div class="calendar-day-header${i >= 5 ? ' weekend' : ''}">${d}</div>`
+            ).join('');
+
+            // 上月填充
+            for (let i = startDayOfWeek - 1; i >= 1; i--) {
+                const d = daysInPrevMonth - i + 1;
+                const prevMonth = month === 1 ? 12 : month - 1;
+                const prevYear = month === 1 ? year - 1 : year;
+                const key = formatDateKey(new Date(prevYear, prevMonth - 1, d));
+                html += buildDayCell(d, key, true, todayKey);
+            }
+
+            // 本月
+            for (let d = 1; d <= daysInMonth; d++) {
+                const key = formatDateKey(new Date(year, month - 1, d));
+                html += buildDayCell(d, key, false, todayKey);
+            }
+
+            // 下月填充
+            const totalCells = Math.ceil((startDayOfWeek - 1 + daysInMonth) / 7) * 7;
+            const remaining = totalCells - (startDayOfWeek - 1 + daysInMonth);
+            for (let d = 1; d <= remaining; d++) {
+                const nextMonth = month === 12 ? 1 : month + 1;
+                const nextYear = month === 12 ? year + 1 : year;
+                const key = formatDateKey(new Date(nextYear, nextMonth - 1, d));
+                html += buildDayCell(d, key, true, todayKey);
+            }
+
+            document.getElementById('calendarGrid').innerHTML = html;
+
+            // 更新侧边栏
+            updateEventSidebar();
+        }
+
+        function buildDayCell(dayNum, dateKey, isOtherMonth, todayKey) {
+            const dayEvents = calendarEvents.filter(e => e.date === dateKey);
+            const weeklyReportsForDay = weeklyReports.filter(r => r.weekKey === dateKey);
+            const dailyReportsForDay = dailyReports.filter(r => r.dateKey === dateKey);
+            const isToday = dateKey === todayKey;
+            const isSelected = dateKey === calendarSelectedDate;
+
+            let dotHtml = '';
+            if (dayEvents.length > 0) dotHtml += '<div class="day-dot event"></div>'.repeat(Math.min(dayEvents.length, 3));
+            if (dailyReportsForDay.length > 0) dotHtml += '<div class="day-dot daily"></div>';
+            if (weeklyReportsForDay.length > 0) dotHtml += '<div class="day-dot report"></div>';
+
+            const selectedStyle = isSelected ? ' style="border:2px solid var(--accent);"' : '';
+
+            return `<div class="calendar-day${isOtherMonth ? ' other-month' : ''}${isToday ? ' today' : ''}"
+                        onclick="selectCalendarDate('${dateKey}')"${selectedStyle}>
+                <div class="day-num">${dayNum}</div>
+                <div class="day-dots">${dotHtml}</div>
+            </div>`;
+        }
+
+        function changeCalendarMonth(delta) {
+            calendarMonth += delta;
+            if (calendarMonth > 12) { calendarMonth = 1; calendarYear++; }
+            if (calendarMonth < 1) { calendarMonth = 12; calendarYear--; }
+            calendarSelectedDate = null;
+            renderCalendar();
+        }
+
+        function goToToday() {
+            const now = new Date();
+            calendarYear = now.getFullYear();
+            calendarMonth = now.getMonth() + 1;
+            calendarSelectedDate = formatDateKey(now);
+            renderCalendar();
+        }
+
+        function selectCalendarDate(dateKey) {
+            calendarSelectedDate = dateKey;
+            updateEventSidebar();
+            renderCalendar();
+        }
+
+        function updateEventSidebar() {
+            const listEl = document.getElementById('eventList');
+            const emptyEl = document.getElementById('eventEmpty');
+            const titleEl = document.getElementById('eventSidebarTitle');
+
+            if (!calendarSelectedDate) {
+                titleEl.textContent = '日程列表';
+                listEl.innerHTML = '';
+                emptyEl.style.display = 'flex';
+                return;
+            }
+
+            titleEl.textContent = calendarSelectedDate + ' 日程';
+            const dayEvents = calendarEvents.filter(e => e.date === calendarSelectedDate);
+
+            if (dayEvents.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.style.display = 'flex';
+                return;
+            }
+            emptyEl.style.display = 'none';
+
+            const typeLabels = { meeting: '会议', task: '任务', other: '其他' };
+            listEl.innerHTML = dayEvents.map((evt, idx) => {
+                const globalIdx = calendarEvents.indexOf(evt);
+                return `
+                <div class="event-card">
+                    <div class="event-card-header">
+                        <span class="event-title">${escapeHtml(evt.title)}</span>
+                        <div class="event-actions">
+                            <button onclick="editEvent(${globalIdx})" title="编辑"><i class="ri-edit-line"></i></button>
+                            <button class="event-delete" onclick="deleteEvent(${globalIdx})" title="删除"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </div>
+                    ${evt.time ? `<div class="event-time"><i class="ri-time-line"></i> ${evt.time}</div>` : ''}
+                    ${evt.desc ? `<div class="event-desc">${escapeHtml(evt.desc)}</div>` : ''}
+                    <span class="event-tag ${evt.type || 'other'}">${typeLabels[evt.type] || '其他'}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function openEventModal(editIndex = null) {
+            document.getElementById('eventModalTitle').textContent = editIndex !== null ? '编辑日程' : '添加日程';
+            document.getElementById('eventDate').value = editIndex !== null
+                ? calendarEvents[editIndex].date
+                : (calendarSelectedDate || formatDateKey(new Date()));
+            document.getElementById('eventTitle').value = editIndex !== null ? calendarEvents[editIndex].title : '';
+            document.getElementById('eventTime').value = editIndex !== null ? (calendarEvents[editIndex].time || '') : '';
+            document.getElementById('eventType').value = editIndex !== null ? (calendarEvents[editIndex].type || 'other') : 'meeting';
+            document.getElementById('eventDesc').value = editIndex !== null ? (calendarEvents[editIndex].desc || '') : '';
+            document.getElementById('eventModal').dataset.editIndex = editIndex !== null ? editIndex : '';
+            document.getElementById('eventModal').style.display = 'flex';
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').style.display = 'none';
+        }
+
+        function editEvent(index) {
+            openEventModal(index);
+        }
+
+        function saveEvent() {
+            const title = document.getElementById('eventTitle').value.trim();
+            const date = document.getElementById('eventDate').value;
+            const time = document.getElementById('eventTime').value;
+            const type = document.getElementById('eventType').value;
+            const desc = document.getElementById('eventDesc').value.trim();
+
+            if (!title) { showToast('请输入日程标题'); return; }
+            if (!date) { showToast('请选择日期'); return; }
+
+            const evt = {
+                id: 'evt_' + Date.now(),
+                title, date, time, type, desc,
+                createdAt: new Date().toISOString()
+            };
+
+            const editIndex = document.getElementById('eventModal').dataset.editIndex;
+            if (editIndex !== '') {
+                evt.id = calendarEvents[parseInt(editIndex)].id;
+                evt.createdAt = calendarEvents[parseInt(editIndex)].createdAt;
+                calendarEvents[parseInt(editIndex)] = evt;
+            } else {
+                calendarEvents.push(evt);
+            }
+
+            saveCalendarEvents();
+            calendarSelectedDate = date;
+            closeEventModal();
+            renderCalendar();
+            showToast(editIndex !== '' ? '日程已更新' : '日程已添加');
+        }
+
+        function deleteEvent(index) {
+            if (!confirm('确定删除日程「' + calendarEvents[index].title + '」？')) return;
+            calendarEvents.splice(index, 1);
+            saveCalendarEvents();
+            renderCalendar();
+            showToast('日程已删除');
+        }
+
+        // ==================== 数据导出 / 导入 ====================
+        const LOCAL_KEYS = [
+            'nav-data', 'nav-order', 'notes-data',
+            'daily-reports', 'weekly-reports', 'calendar-events',
+            'vault-data', 'vault-hash', 'vault-salt'
+        ];
+
+        function exportAllData() {
+            const exportObj = {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                data: {}
+            };
+            LOCAL_KEYS.forEach(key => {
+                const val = localStorage.getItem(key);
+                if (val !== null) exportObj.data[key] = val;
+            });
+            const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '个人工作台_数据备份_' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('数据已导出');
+        }
+
+        function importAllData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!confirm('导入数据将覆盖当前所有内容（便签、日报、周报、日程、凭证等）。\n\n确定要导入吗？')) {
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const obj = JSON.parse(e.target.result);
+                    if (!obj.data || typeof obj.data !== 'object') throw new Error('格式无效');
+                    let count = 0;
+                    for (const [key, val] of Object.entries(obj.data)) {
+                        if (LOCAL_KEYS.includes(key) && val !== null) {
+                            localStorage.setItem(key, val);
+                            count++;
+                        }
+                    }
+                    showToast('已导入 ' + count + ' 项数据，即将刷新…');
+                    setTimeout(() => location.reload(), 1200);
+                } catch (err) {
+                    alert('导入失败：文件格式不正确。\n请选择通过"导出"功能生成的 .json 文件。');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ==================== 初始化 ====================
+        (async function initApp() {
+            await openIDB();
+            const restored = await restoreFromIDBIfNeeded();
+            if (restored > 0) {
+                showToast('已从 IndexedDB 备份恢复 ' + restored + ' 项数据');
+            }
+            // 默认始终显示快捷入口
+            renderNav();
+            window.addEventListener('resize', adaptLayout);
+            new ResizeObserver(adaptLayout).observe(grid);
+        })();
+    </script>
+</body>
+</html>
